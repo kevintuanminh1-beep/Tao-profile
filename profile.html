@@ -621,7 +621,7 @@
       cursor: pointer;
     }
 
-    .sparkle { position: fixed; color: #ffffff; opacity: 0.85; pointer-events: none; z-index: 1; font-size: 1.4rem; }
+    .sparkle { display: none !important; }
 
     /* Đĩa nhạc xoay bên dưới ảnh */
     @keyframes spinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -1516,15 +1516,11 @@
     <div class="v-card">
       <div class="v-player-grid">
         <div>
-          <div class="v-playlist-line" id="vPlaylistLabel">character playlist</div>
-          <h1 class="v-char-name" id="vCharName">TÊN NHÂN VẬT</h1>
-          <div class="v-char-sub">
-            <span id="vCharSubText">THÔNG TIN</span>
-            <span id="vCharBadge">♡ 11:11</span>
-          </div>
+          <h1 class="v-char-name" id="vCharName" style="margin-bottom:6px;">TÊN NHÂN VẬT</h1>
+          <div style="font-size:0.95rem; font-weight:700; color:var(--v-sub); margin-bottom:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="vCharSubText">Tên bài hát</div>
 
-          <div class="v-progress-bar" onclick="seekAudio(event)">
-            <div class="v-progress-fill" id="vProgressFill"><div class="v-progress-dot"></div></div>
+          <div class="v-progress-bar" id="vProgressBar" style="height:6px; cursor:pointer; touch-action:none;">
+            <div class="v-progress-fill" id="vProgressFill"><div class="v-progress-dot" style="width:14px; height:14px; top:-4px; right:-6px;"></div></div>
           </div>
 
           <div class="v-controls">
@@ -2833,10 +2829,17 @@
       document.getElementById('viewerView').classList.remove('hidden');
 
       document.title = char.name || 'Profile';
-      document.getElementById('vPlaylistLabel').textContent = char.name ? char.name.toLowerCase() : '';
+      const plLabel = document.getElementById('vPlaylistLabel');
+      if (plLabel) plLabel.style.display = 'none';
       document.getElementById('vCharName').textContent = (char.name || '').toUpperCase();
-      document.getElementById('vCharSubText').textContent = char.musicTitle || char.nickname || char.role || '';
-      document.getElementById('vCharBadge').textContent = char.age ? `${char.age}` : '';
+      const songTitle = char.musicTitle || (char.musicUrl ? 'Theme Song' : '');
+      const subEl = document.getElementById('vCharSubText');
+      if (subEl) {
+        subEl.textContent = songTitle;
+        subEl.style.display = songTitle ? 'block' : 'none';
+      }
+      const badgeEl = document.getElementById('vCharBadge');
+      if (badgeEl) badgeEl.style.display = 'none';
       document.getElementById('vBannerImg').src = char.avatar || '';
       document.getElementById('vBannerImg').style.display = char.avatar ? 'block' : 'none';
 
@@ -2867,6 +2870,7 @@
       });
 
       setupMusicPlayer(char);
+      setupProgressBarDragging();
       renderDecors('main');
     }
 
@@ -3208,12 +3212,51 @@
       else if (activeAudioType === 'youtube' && ytReady) { ytPlayer.seekTo(0); ytPlayer.playVideo(); updatePlayState(true); }
     }
 
-    function seekAudio(e) {
-      if (activeAudioType !== 'audio') return;
-      const a = document.getElementById('bgAudio');
-      if (!a.duration) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * a.duration;
+    function seekAudioAtPoint(clientX) {
+      const bar = document.getElementById('vProgressBar');
+      if (!bar) return;
+      const r = bar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      document.getElementById('vProgressFill').style.width = (ratio * 100) + '%';
+
+      if (activeAudioType === 'audio') {
+        const a = document.getElementById('bgAudio');
+        if (a && a.duration) a.currentTime = ratio * a.duration;
+      } else if (activeAudioType === 'youtube' && ytPlayer && ytReady) {
+        const dur = ytPlayer.getDuration();
+        if (dur) ytPlayer.seekTo(ratio * dur, true);
+      }
+    }
+
+    function setupProgressBarDragging() {
+      const bar = document.getElementById('vProgressBar');
+      if (!bar || bar.dataset.dragReady) return;
+      bar.dataset.dragReady = '1';
+
+      let isDragging = false;
+      const onStart = (e) => {
+        isDragging = true;
+        const pt = e.touches ? e.touches[0] : e;
+        seekAudioAtPoint(pt.clientX);
+        const onMove = (ev) => {
+          if (!isDragging) return;
+          const p = ev.touches ? ev.touches[0] : ev;
+          seekAudioAtPoint(p.clientX);
+        };
+        const onEnd = () => {
+          isDragging = false;
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onEnd);
+          window.removeEventListener('touchmove', onMove);
+          window.removeEventListener('touchend', onEnd);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchmove', onMove, { passive: true });
+        window.addEventListener('touchend', onEnd);
+      };
+      bar.addEventListener('mousedown', onStart);
+      bar.addEventListener('touchstart', onStart, { passive: true });
     }
 
     function updatePlayState(playing) {
