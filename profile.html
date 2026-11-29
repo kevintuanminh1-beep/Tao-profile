@@ -334,12 +334,6 @@
     /* ================= TRANG XEM (ẢNH 2) ================= */
     body.viewer-mode {
       background-color: var(--v-bg);
-      background-image:
-        radial-gradient(white, rgba(255,255,255,.25) 1.5px, transparent 3px),
-        radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
-        radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.1) 1.5px, transparent 3px);
-      background-size: 320px 320px, 210px 210px, 150px 150px;
-      background-position: 0 0, 40px 60px, 120px 20px;
       color: var(--v-text);
       padding: 22px 16px 50px;
       position: relative;
@@ -770,14 +764,15 @@
     .g2-card:hover { transform: translateY(-2px); border-color: #f3a64b; }
     .g2-badge { position: absolute; top: 6px; left: 8px; font-size: 0.72rem; font-weight: 700; color: #e29537; }
     .g2-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
       object-fit: cover;
-      margin: 12px auto 6px;
+      margin: 10px auto 8px;
       display: block;
       background: #fdf0b8;
-      border: 1.5px solid #ead5b5;
+      border: 2px solid #5b6478;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
     }
     .g2-lv {
       display: inline-block;
@@ -957,10 +952,6 @@
     /* Đồng bộ màu Trang Chi Tiết với Trang Chính (Dịu mắt, thẩm mỹ) */
     #vModalBackdrop .v-modal {
       background-color: var(--v-bg);
-      background-image:
-        radial-gradient(white, rgba(255,255,255,.2) 1.5px, transparent 3px),
-        radial-gradient(white, rgba(255,255,255,.12) 1px, transparent 2px);
-      background-size: 320px 320px, 210px 210px;
     }
     #vModalBackdrop .v-modal-head {
       background: var(--v-card);
@@ -1002,8 +993,9 @@
       border-top: none; border-radius: 0 0 12px 12px; white-space: pre-line; font-size: 0.9rem; color: var(--v-text);
     }
 
-    /* Decor kiểu Canva */
-    .decor-layer { position: fixed; inset: 0; pointer-events: none; z-index: 120; overflow: hidden; }
+    /* Decor kiểu Canva (cuộn theo trang) */
+    .decor-layer { position: absolute; inset: 0; pointer-events: none; z-index: 150; overflow: visible; }
+    #vModalBackdrop .v-modal-body { position: relative; }
     .decor-item {
       position: absolute; pointer-events: none; user-select: none; touch-action: none;
       transform-origin: center center;
@@ -1070,10 +1062,6 @@
     /* Đồng bộ màu Trang Chi Tiết với Trang Chính (Dịu mắt, thẩm mỹ) */
     #vModalBackdrop .v-modal {
       background-color: var(--v-bg);
-      background-image:
-        radial-gradient(white, rgba(255,255,255,.2) 1.5px, transparent 3px),
-        radial-gradient(white, rgba(255,255,255,.12) 1px, transparent 2px);
-      background-size: 320px 320px, 210px 210px;
     }
     #vModalBackdrop .v-modal-head {
       background: var(--v-card);
@@ -1115,8 +1103,9 @@
       border-top: none; border-radius: 0 0 12px 12px; white-space: pre-line; font-size: 0.9rem; color: var(--v-text);
     }
 
-    /* Decor kiểu Canva */
-    .decor-layer { position: fixed; inset: 0; pointer-events: none; z-index: 120; overflow: hidden; }
+    /* Decor kiểu Canva (cuộn theo trang) */
+    .decor-layer { position: absolute; inset: 0; pointer-events: none; z-index: 150; overflow: visible; }
+    #vModalBackdrop .v-modal-body { position: relative; }
     .decor-item {
       position: absolute; pointer-events: none; user-select: none; touch-action: none;
       transform-origin: center center;
@@ -1362,46 +1351,61 @@
       </div>
     </section>
 
-    <!-- KHỐI 3: MỤC NSFW CHI TIẾT (ẤN VÀO MỚI MỞ) -->
-    <section class="cute-card card-pink" style="background:#f8dce0;">
+    <!-- KHỐI 3: BỐI CẢNH (ẤN VÀO MỚI MỞ) -->
+    <section class="cute-card card-yellow" style="background:#fef7e6;">
       <div class="card-header acc-header" onclick="toggleAcc(this)">
         <div class="card-title-wrap">
           <div class="radio-dot"></div>
-          <h2 class="card-title">3. Nội dung NSFW (18+)</h2>
+          <h2 class="card-title">3. Bối cảnh thế giới & Câu chuyện</h2>
         </div>
         <span class="acc-arrow">▼</span>
       </div>
       <div class="acc-body collapsed">
-        <div class="form-grid">
-          <div class="field-group">
-            <label class="field-label">Xu hướng / Sở thích (Kink)</label>
-            <input id="f_nsfw_kink" class="cute-input" />
+        <div style="padding:10px; background:rgba(255,255,255,0.8); border:1.6px solid var(--c-border); border-radius:14px; margin-bottom:12px;">
+          <label class="field-label">🖼️ Ảnh bìa ngang lớn ở đầu trang Bối cảnh</label>
+          <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
+            <label class="cute-btn sm blue">
+              📷 Chọn ảnh
+              <input type="file" accept="image/*" hidden onchange="uploadSettingBannerDirect(this)"/>
+            </label>
+            <input id="f_setting_banner" class="cute-input" style="flex:1; min-width:160px; font-size:0.82rem; padding:6px 10px;" placeholder="Hoặc dán link ảnh bìa bối cảnh..." oninput="setSettingBannerDirect(this.value)"/>
+            <button type="button" class="cute-btn sm danger" onclick="setSettingBannerDirect('')">Xóa</button>
           </div>
-          <div class="field-group">
-            <label class="field-label">Giới hạn (Hard Limits)</label>
-            <input id="f_nsfw_limit" class="cute-input" />
-          </div>
-          <div class="field-group full">
-            <label class="field-label">Mô tả / Tình huống NSFW</label>
-            <textarea id="f_nsfw_desc" class="cute-textarea"></textarea>
-          </div>
+          <div id="settingBannerPreviewWrap" style="margin-top:6px;"></div>
         </div>
-        <div style="margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.9rem;">Các mục NSFW tự thêm</strong>
-            <button type="button" class="cute-btn primary sm" onclick="addNsfwField()">+ Thêm mục NSFW</button>
-          </div>
-          <div id="nsfwFieldsList"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.92rem;">Các mục chi tiết Bối cảnh (Thế giới, Phe phái, Sự kiện...)</strong>
+          <button type="button" class="cute-btn primary sm" onclick="addSettingSubItemDirect()">+ Thêm mục</button>
         </div>
+        <div id="settingSubItemsList"></div>
       </div>
     </section>
 
-    <!-- KHỐI 4: NPCS & SƠ ĐỒ MỐI QUAN HỆ (ẤN VÀO MỚI MỞ) -->
+    <!-- KHỐI 4: MỤC NSFW CHI TIẾT (ẤN VÀO MỚI MỞ) -->
+    <section class="cute-card card-pink" style="background:#f8dce0;">
+      <div class="card-header acc-header" onclick="toggleAcc(this)">
+        <div class="card-title-wrap">
+          <div class="radio-dot"></div>
+          <h2 class="card-title">4. Nội dung NSFW (18+)</h2>
+        </div>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body collapsed">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.92rem;">Tự thêm các mục NSFW</strong>
+          <button type="button" class="cute-btn primary sm" onclick="addNsfwField()">+ Thêm mục NSFW</button>
+        </div>
+        <div id="nsfwFieldsList"></div>
+      </div>
+    </section>
+
+    <!-- KHỐI 5: NPCS & SƠ ĐỒ MỐI QUAN HỆ (ẤN VÀO MỚI MỞ) -->
     <section class="cute-card card-blue">
       <div id="npcAccHeader" class="card-header acc-header" onclick="toggleAcc(this)">
         <div class="card-title-wrap">
           <div class="radio-dot"></div>
-          <h2 class="card-title">4. NPCs & Sơ đồ mối quan hệ</h2>
+          <h2 class="card-title">5. NPCs & Sơ đồ mối quan hệ</h2>
         </div>
         <span class="acc-arrow">▼</span>
       </div>
@@ -1430,7 +1434,7 @@
       <div class="card-header acc-header" onclick="toggleAcc(this)">
         <div class="card-title-wrap">
           <div class="radio-dot"></div>
-          <h2 class="card-title">5. Lưu Database & Danh sách Char</h2>
+          <h2 class="card-title">6. Lưu Database & Danh sách Char</h2>
         </div>
         <span class="acc-arrow">▼</span>
       </div>
@@ -1747,14 +1751,79 @@
     }
 
     function applyAiIconUrl(url) {
-      if (!currentChar.fieldIcons) currentChar.fieldIcons = {};
-      currentChar.fieldIcons[activeIconTarget] = url;
-      renderFieldIcons();
+      if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = '';
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = '';
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = '';
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('sec_sub_')) {
+        const [, , secIdx, subIdx] = activeIconTarget.split('_');
+        const sub = currentChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
+        if (sub) sub.icon = url;
+        renderSectionConfigs();
+      } else if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = url;
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = url;
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = url;
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('npc_sub_')) {
+        const [, , nIdx, sIdx] = activeIconTarget.split('_');
+        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        if (sub) sub.icon = url;
+        renderNpcs();
+      } else if (activeIconTarget.startsWith('setting_direct_')) {
+        const subIdx = Number(activeIconTarget.split('_')[2]);
+        const sec = getSettingSection();
+        if (sec.subItems[subIdx]) sec.subItems[subIdx].icon = url;
+        renderSettingDirect();
+      } else if (activeIconTarget.startsWith('setting_direct_')) {
+        const subIdx = Number(activeIconTarget.split('_')[2]);
+        const sec = getSettingSection();
+        if (sec.subItems[subIdx]) sec.subItems[subIdx].icon = url;
+        renderSettingDirect();
+      } else if (activeIconTarget.startsWith('nsfw_sub_')) {
+        const subIdx = Number(activeIconTarget.split('_')[2]);
+        if (currentChar.nsfwData?.extra?.[subIdx]) currentChar.nsfwData.extra[subIdx].icon = url;
+        renderNsfwFields();
+      } else {
+        if (!currentChar.fieldIcons) currentChar.fieldIcons = {};
+        currentChar.fieldIcons[activeIconTarget] = url;
+        renderFieldIcons();
+      }
       document.getElementById('aiIconModal').classList.add('hidden');
     }
 
     function removeCurrentFieldIcon() {
-      if (currentChar.fieldIcons && activeIconTarget) {
+      if (activeIconTarget.startsWith('sec_sub_')) {
+        const [, , secIdx, subIdx] = activeIconTarget.split('_');
+        const sub = currentChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
+        if (sub) sub.icon = '';
+        renderSectionConfigs();
+      } else if (activeIconTarget.startsWith('nsfw_sub_')) {
+        const subIdx = Number(activeIconTarget.split('_')[2]);
+        if (currentChar.nsfwData?.extra?.[subIdx]) currentChar.nsfwData.extra[subIdx].icon = '';
+        renderNsfwFields();
+      } else if (currentChar.fieldIcons && activeIconTarget) {
         delete currentChar.fieldIcons[activeIconTarget];
         renderFieldIcons();
       }
@@ -1893,6 +1962,8 @@
     function renderDecors(pageKey) {
       const layer = document.getElementById('decorLayer');
       if (!layer || !viewerChar) return;
+      const host = (pageKey === 'main') ? document.getElementById('viewerView') : document.getElementById('vModalBody');
+      if (host && layer.parentElement !== host) host.appendChild(layer);
       const list = (viewerChar.decors || []).filter(d => d.page === pageKey);
       layer.innerHTML = '';
       list.forEach(d => {
@@ -1928,11 +1999,14 @@
           const rect = el.getBoundingClientRect();
           const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
 
+          const parentRect = el.parentElement.getBoundingClientRect();
+          const pw = Math.max(1, parentRect.width);
+          const ph = Math.max(1, parentRect.height);
           const onMove = (ev) => {
             const p = ev.touches ? ev.touches[0] : ev;
             if (mode === 'move') {
-              d.x = Math.max(0, Math.min(92, origX + ((p.clientX - startX) / window.innerWidth) * 100));
-              d.y = Math.max(0, Math.min(92, origY + ((p.clientY - startY) / window.innerHeight) * 100));
+              d.x = Math.max(0, Math.min(92, origX + ((p.clientX - startX) / pw) * 100));
+              d.y = Math.max(0, Math.min(95, origY + ((p.clientY - startY) / ph) * 100));
               el.style.left = d.x + '%';
               el.style.top = d.y + '%';
             } else if (mode === 'resize') {
@@ -2097,6 +2171,74 @@
     // =========================================================
     // 3. CÁC MỤC TÙY CHỈNH, NPC & SƠ ĐỒ AI
     // =========================================================
+    function getSettingSection() {
+      ensureStandardSections(currentChar);
+      let sec = currentChar.sections.find(s => s.key === 'setting');
+      if (!sec) {
+        sec = { key: 'setting', title: 'Bối cảnh', caption: '', thumb: '', banner: '', content: '', subItems: [] };
+        currentChar.sections.push(sec);
+      }
+      if (!sec.subItems) sec.subItems = [];
+      return sec;
+    }
+
+    async function uploadSettingBannerDirect(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const url = await uploadAsset(file, 'banners', true);
+      if (url) setSettingBannerDirect(url);
+      input.value = '';
+    }
+
+    function setSettingBannerDirect(url) {
+      const sec = getSettingSection();
+      sec.banner = url.trim();
+      const inp = document.getElementById('f_setting_banner');
+      if (inp) inp.value = sec.banner;
+      renderSettingDirect();
+    }
+
+    function addSettingSubItemDirect() {
+      const sec = getSettingSection();
+      sec.subItems.push({ label: '', value: '', icon: '', isCollapsed: true });
+      renderSettingDirect();
+    }
+
+    function renderSettingDirect() {
+      const sec = getSettingSection();
+      const inp = document.getElementById('f_setting_banner');
+      if (inp && inp.value !== sec.banner) inp.value = sec.banner || '';
+
+      const pWrap = document.getElementById('settingBannerPreviewWrap');
+      if (pWrap) {
+        pWrap.innerHTML = sec.banner
+          ? `<img src="${escapeHtml(sec.banner)}" style="width:100%; max-height:120px; object-fit:cover; border-radius:10px; border:1.8px solid var(--c-border);"/>`
+          : '';
+      }
+
+      const wrap = document.getElementById('settingSubItemsList');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      (sec.subItems || []).forEach((item, sIdx) => {
+        const isOn = item.isCollapsed !== false;
+        const div = document.createElement('div');
+        div.style.cssText = 'background:rgba(255,253,249,0.9); border:1.6px dashed var(--c-border); border-radius:12px; padding:10px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;';
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${item.icon ? `<img src="${escapeHtml(item.icon)}" class="field-ai-icon"/>` : ''}
+            <input class="cute-input" style="flex:1;" placeholder="Tên mục (VD: Vương quốc, Lịch sử...)" value="${escapeHtml(item.label)}" oninput="getSettingSection().subItems[${sIdx}].label=this.value"/>
+            <button type="button" class="ai-plus-btn" onclick="openAiIconModal('setting_direct_${sIdx}')" title="Thêm ảnh/icon">+</button>
+            <button type="button" class="cute-btn danger sm" onclick="getSettingSection().subItems.splice(${sIdx},1); renderSettingDirect();">Xóa</button>
+          </div>
+          <textarea class="cute-textarea" style="min-height:64px;" placeholder="Mô tả chi tiết mục bối cảnh này..." oninput="getSettingSection().subItems[${sIdx}].value=this.value">${escapeHtml(item.value)}</textarea>
+          <div class="mini-switch-wrap" style="margin:0;" onclick="getSettingSection().subItems[${sIdx}].isCollapsed=!${isOn}; renderSettingDirect();">
+            <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+            <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+          </div>`;
+        wrap.appendChild(div);
+      });
+    }
+
     function toggleFieldSwitch(key) {
       if (!currentChar.collapseFields) currentChar.collapseFields = { personality: true, bio: true };
       currentChar.collapseFields[key] = !currentChar.collapseFields[key];
@@ -2150,43 +2292,98 @@
       renderSectionConfigs();
     }
 
+    let openSecCfgIdx = -1;
+    function toggleSecCfg(idx) {
+      openSecCfgIdx = (openSecCfgIdx === idx) ? -1 : idx;
+      renderSectionConfigs();
+    }
+
+    function addSecSubItem(secIdx) {
+      if (!currentChar.sections[secIdx].subItems) currentChar.sections[secIdx].subItems = [];
+      currentChar.sections[secIdx].subItems.push({ label: '', value: '', icon: '', isCollapsed: true });
+      openSecCfgIdx = secIdx;
+      renderSectionConfigs();
+    }
+
     function renderSectionConfigs() {
       const wrap = document.getElementById('sectionConfigList');
       wrap.innerHTML = '';
       currentChar.sections = currentChar.sections.filter(s => s.key !== 'relation');
       currentChar.sections.forEach((sec, idx) => {
-        const hasExtraContent = sec.key === 'setting' || sec.key === 'nsfw';
+        const isOpen = (openSecCfgIdx === idx);
+        const subItems = sec.subItems || [];
         const div = document.createElement('div');
         div.className = 'section-config-item';
+        div.style.flexDirection = 'column';
         div.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:4px; align-items:center; width:86px;">
-            <label class="thumb-upload" title="Tải ảnh mục này">
-              <input type="file" accept="image/*" hidden onchange="uploadSectionThumb(${idx}, this)" />
-              ${sec.thumb ? `<img src="${sec.thumb}" alt=""/>` : `Ảnh mục`}
-            </label>
-            <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link ảnh..." value="${sec.thumb && sec.thumb.startsWith('http') ? escapeHtml(sec.thumb) : ''}" oninput="currentChar.sections[${idx}].thumb=this.value.trim();" />
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="cute-btn sm" style="padding:2px 7px;" onclick="moveSection(${idx}, -1)" title="Đưa lên">▲</button>
-              <button type="button" class="cute-btn sm" style="padding:2px 7px;" onclick="moveSection(${idx}, 1)" title="Đưa xuống">▼</button>
+          <div onclick="toggleSecCfg(${idx})" style="width:100%; display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:8px;">
+            <strong style="font-size:0.95rem;">${escapeHtml(sec.title || 'Mục')}</strong>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button type="button" class="cute-btn sm" style="padding:2px 7px;" onclick="event.stopPropagation(); moveSection(${idx}, -1)" title="Đưa lên">▲</button>
+              <button type="button" class="cute-btn sm" style="padding:2px 7px;" onclick="event.stopPropagation(); moveSection(${idx}, 1)" title="Đưa xuống">▼</button>
+              <span style="font-size:0.82rem; margin-left:4px;">${isOpen ? '▲' : '▼'}</span>
             </div>
           </div>
-          <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div>
-                <label class="field-label">Tên mục (có thể sửa)</label>
-                <input class="cute-input" value="${escapeHtml(sec.title)}" oninput="currentChar.sections[${idx}].title = this.value" />
-              </div>
-              <div>
-                <label class="field-label">Chú thích nhỏ bên dưới</label>
-                <input class="cute-input" value="${escapeHtml(sec.caption)}" oninput="currentChar.sections[${idx}].caption = this.value" />
-              </div>
+
+          <div class="${isOpen ? '' : 'hidden'}" style="width:100%; margin-top:10px; padding-top:10px; border-top:1.5px dashed #d5c5b5; display:flex; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; flex-direction:column; gap:4px; align-items:center; width:86px;">
+              <label class="thumb-upload" title="Tải ảnh mục này">
+                <input type="file" accept="image/*" hidden onchange="uploadSectionThumb(${idx}, this)" />
+                ${sec.thumb ? `<img src="${sec.thumb}" alt=""/>` : `Ảnh mục`}
+              </label>
+              <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link ảnh..." value="${sec.thumb && sec.thumb.startsWith('http') ? escapeHtml(sec.thumb) : ''}" oninput="currentChar.sections[${idx}].thumb=this.value.trim();" />
             </div>
-            ${hasExtraContent ? `
-              <div>
-                <label class="field-label">Nội dung chi tiết "${escapeHtml(sec.title)}"</label>
-                <textarea class="cute-textarea" oninput="currentChar.sections[${idx}].content = this.value">${escapeHtml(sec.content || '')}</textarea>
+
+            <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                  <label class="field-label">Tên mục (có thể sửa)</label>
+                  <input class="cute-input" value="${escapeHtml(sec.title)}" oninput="currentChar.sections[${idx}].title = this.value" />
+                </div>
+                <div>
+                  <label class="field-label">Chú thích nhỏ bên dưới</label>
+                  <input class="cute-input" value="${escapeHtml(sec.caption)}" oninput="currentChar.sections[${idx}].caption = this.value" />
+                </div>
               </div>
-            ` : ''}
+
+              ${(sec.key === 'setting' || sec.key === 'nsfw') ? `
+                <div style="margin-top:6px; padding:8px; background:rgba(255,255,255,0.75); border:1.5px solid #d5c5b5; border-radius:12px;">
+                  <label class="field-label">🖼️ Ảnh bìa ngang lớn ở đầu trang "${escapeHtml(sec.title)}"</label>
+                  <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:center;">
+                    <label class="cute-btn sm blue">
+                      📷 Chọn ảnh
+                      <input type="file" accept="image/*" hidden onchange="uploadSectionBanner(${idx}, this)"/>
+                    </label>
+                    <input class="cute-input" style="flex:1; min-width:140px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa..." value="${sec.banner && sec.banner.startsWith('http') ? escapeHtml(sec.banner) : ''}" oninput="currentChar.sections[${idx}].banner=this.value.trim();"/>
+                    ${sec.banner ? `<button type="button" class="cute-btn sm danger" onclick="currentChar.sections[${idx}].banner=''; renderSectionConfigs();">Xóa</button>` : ''}
+                  </div>
+                  ${sec.banner ? `<img src="${escapeHtml(sec.banner)}" style="width:100%; max-height:110px; object-fit:cover; border-radius:10px; margin-top:6px; border:1.5px solid var(--c-border);"/>` : ''}
+                </div>
+                <div style="margin-top:6px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong style="font-size:0.86rem;">Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
+                    <button type="button" class="cute-btn primary sm" onclick="addSecSubItem(${idx})">+ Thêm mục</button>
+                  </div>
+                  ${subItems.map((it, sIdx) => {
+                    const isOn = it.isCollapsed !== false;
+                    return `
+                      <div style="background:#fff; border:1.5px dashed var(--c-border); border-radius:12px; padding:8px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                          ${it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}
+                          <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="currentChar.sections[${idx}].subItems[${sIdx}].label=this.value"/>
+                          <button type="button" class="ai-plus-btn" onclick="openAiIconModal('sec_sub_${idx}_${sIdx}')" title="Thêm ảnh/icon">+</button>
+                          <button type="button" class="cute-btn danger sm" onclick="currentChar.sections[${idx}].subItems.splice(${sIdx},1); renderSectionConfigs();">Xóa</button>
+                        </div>
+                        <textarea class="cute-textarea" style="min-height:60px;" placeholder="Nội dung..." oninput="currentChar.sections[${idx}].subItems[${sIdx}].value=this.value">${escapeHtml(it.value)}</textarea>
+                        <div class="mini-switch-wrap" style="margin:0;" onclick="currentChar.sections[${idx}].subItems[${sIdx}].isCollapsed=!${isOn}; renderSectionConfigs();">
+                          <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                          <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
           </div>
         `;
         wrap.appendChild(div);
@@ -2200,9 +2397,11 @@
       renderSectionConfigs();
     }
 
-    function addNpc() {
-      currentChar.npcs.push({ id: 'npc_' + Date.now(), avatar: '', name: '', relation: '', category: 'NPCs', desc: '' });
-      renderNpcs();
+    async function uploadSectionBanner(idx, input) {
+      const file = input.files[0];
+      if (!file) return;
+      currentChar.sections[idx].banner = await uploadAsset(file, 'banners', true);
+      renderSectionConfigs();
     }
 
     function removeNpc(idx) {
@@ -2222,6 +2421,28 @@
       if (body) body.classList.toggle('collapsed');
     }
 
+    function addNpc() {
+      currentChar.npcs.push({ id: 'npc_' + Date.now(), avatar: '', banner: '', name: '', relation: '', subItems: [] });
+      renderNpcs();
+    }
+
+    function addNpcSubItem(npcIdx) {
+      if (!currentChar.npcs[npcIdx].subItems) currentChar.npcs[npcIdx].subItems = [];
+      currentChar.npcs[npcIdx].subItems.push({ label: '', value: '', icon: '', isCollapsed: true });
+      renderNpcs();
+    }
+
+    async function uploadNpcBanner(npcIdx, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const url = await uploadAsset(file, 'banners', true);
+      if (url) {
+        currentChar.npcs[npcIdx].banner = url;
+        renderNpcs();
+      }
+      input.value = '';
+    }
+
     function renderNpcs() {
       const wrap = document.getElementById('npcList');
       wrap.innerHTML = '';
@@ -2230,39 +2451,70 @@
         return;
       }
       currentChar.npcs.forEach((npc, idx) => {
+        const subItems = npc.subItems || [];
         const div = document.createElement('div');
         div.className = 'npc-item';
         div.innerHTML = `
           <div class="npc-acc-head" onclick="toggleNpcItem(${idx})">
-            <strong style="font-size:0.95rem;">${escapeHtml(npc.name || 'NPC ' + (idx + 1))} ${npc.relation ? `(${escapeHtml(npc.relation)})` : ''}</strong>
+            <strong style="font-size:0.95rem;">${escapeHtml(npc.name || 'NPC ' + (idx + 1))} ${npc.relation ? `· ${escapeHtml(npc.relation)}` : ''}</strong>
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="cute-btn danger sm" onclick="event.stopPropagation(); removeNpc(${idx})">🗑 Xóa</button>
               <span style="font-size:0.8rem;">▼</span>
             </div>
           </div>
           <div id="npcBody_${idx}" class="npc-acc-body">
-            <div class="npc-top">
-              <div style="display:flex; flex-direction:column; gap:4px; width:84px;">
-                <label class="thumb-upload" title="Ảnh NPC">
+            <div class="npc-top" style="margin-bottom:12px;">
+              <div style="display:flex; flex-direction:column; gap:4px; width:88px; align-items:center;">
+                <label class="thumb-upload" title="Ảnh đại diện NPC">
                   <input type="file" accept="image/*" hidden onchange="uploadNpcAvatar(${idx}, this)" />
-                  ${npc.avatar ? `<img src="${npc.avatar}" alt=""/>` : `Ảnh NPC`}
+                  ${npc.avatar ? `<img src="${npc.avatar}" alt=""/>` : `Ảnh Avatar`}
                 </label>
-                <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link ảnh..." value="${npc.avatar && npc.avatar.startsWith('http') ? escapeHtml(npc.avatar) : ''}" oninput="currentChar.npcs[${idx}].avatar=this.value.trim();" />
+                <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link avatar..." value="${npc.avatar && npc.avatar.startsWith('http') ? escapeHtml(npc.avatar) : ''}" oninput="currentChar.npcs[${idx}].avatar=this.value.trim();" />
               </div>
               <div class="form-grid" style="flex:1;">
                 <div class="field-group">
-                  <label class="field-label">Tên NPC</label>
-                  <input class="cute-input" value="${escapeHtml(npc.name)}" oninput="currentChar.npcs[${idx}].name = this.value" />
+                  <label class="field-label">Tên NPC *</label>
+                  <input class="cute-input" placeholder="Tên NPC..." value="${escapeHtml(npc.name)}" oninput="currentChar.npcs[${idx}].name = this.value" />
                 </div>
                 <div class="field-group">
-                  <label class="field-label">Mối quan hệ</label>
-                  <input class="cute-input" value="${escapeHtml(npc.relation)}" oninput="currentChar.npcs[${idx}].relation = this.value" />
+                  <label class="field-label">Tag nhỏ (VD: Em gái, Bạn thân...)</label>
+                  <input class="cute-input" placeholder="Hiện trên thẻ ngoài..." value="${escapeHtml(npc.relation || '')}" oninput="currentChar.npcs[${idx}].relation = this.value" />
                 </div>
-                <div class="field-group full">
-                  <label class="field-label">Mô tả NPC</label>
-                  <textarea class="cute-textarea" oninput="currentChar.npcs[${idx}].desc = this.value">${escapeHtml(npc.desc)}</textarea>
+                <div class="field-group full" style="background:#fff; border:1.5px solid #d5cebf; border-radius:12px; padding:8px;">
+                  <label class="field-label">🖼️ Ảnh bìa ngang lớn khi bấm vào xem chi tiết NPC</label>
+                  <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:center;">
+                    <label class="cute-btn sm blue">📷 Chọn ảnh bìa <input type="file" accept="image/*" hidden onchange="uploadNpcBanner(${idx}, this)"/></label>
+                    <input class="cute-input" style="flex:1; min-width:140px; font-size:0.75rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa ngang..." value="${npc.banner && npc.banner.startsWith('http') ? escapeHtml(npc.banner) : ''}" oninput="currentChar.npcs[${idx}].banner=this.value.trim();"/>
+                    ${npc.banner ? `<button type="button" class="cute-btn sm danger" onclick="currentChar.npcs[${idx}].banner=''; renderNpcs();">Xóa</button>` : ''}
+                  </div>
+                  ${npc.banner ? `<img src="${escapeHtml(npc.banner)}" style="width:100%; max-height:100px; object-fit:cover; border-radius:8px; margin-top:6px; border:1.5px solid var(--c-border);"/>` : ''}
                 </div>
               </div>
+            </div>
+
+            <!-- Các mục thông tin chi tiết do người dùng tự bấm tạo -->
+            <div style="border-top:1.5px dashed #d5cebf; padding-top:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong style="font-size:0.88rem;">Các mục thông tin chi tiết của NPC này</strong>
+                <button type="button" class="cute-btn primary sm" onclick="addNpcSubItem(${idx})">+ Thêm mục</button>
+              </div>
+              ${subItems.map((it, sIdx) => {
+                const isOn = it.isCollapsed !== false;
+                return `
+                  <div style="background:#fff; border:1.6px dashed var(--c-border); border-radius:12px; padding:8px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      ${it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}
+                      <input class="cute-input" style="flex:1;" placeholder="Tên mục (VD: Mối quan hệ, Tính cách, Quá khứ...)" value="${escapeHtml(it.label)}" oninput="currentChar.npcs[${idx}].subItems[${sIdx}].label=this.value"/>
+                      <button type="button" class="ai-plus-btn" onclick="openAiIconModal('npc_sub_${idx}_${sIdx}')" title="Thêm ảnh/icon">+</button>
+                      <button type="button" class="cute-btn danger sm" onclick="currentChar.npcs[${idx}].subItems.splice(${sIdx},1); renderNpcs();">Xóa</button>
+                    </div>
+                    <textarea class="cute-textarea" style="min-height:56px;" placeholder="Nội dung..." oninput="currentChar.npcs[${idx}].subItems[${sIdx}].value=this.value">${escapeHtml(it.value)}</textarea>
+                    <div class="mini-switch-wrap" style="margin:0;" onclick="currentChar.npcs[${idx}].subItems[${sIdx}].isCollapsed=!${isOn}; renderNpcs();">
+                      <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                      <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                    </div>
+                  </div>`;
+              }).join('')}
             </div>
           </div>
         `;
@@ -2287,10 +2539,7 @@
       currentChar.musicTitle = document.getElementById('f_musicTitle').value.trim();
       currentChar.fontFamily = document.getElementById('f_fontFamily').value;
       currentChar.bgImage = document.getElementById('f_bgImage').value.trim();
-      if (!currentChar.nsfwData) currentChar.nsfwData = { kink: '', limit: '', desc: '', extra: [] };
-      currentChar.nsfwData.kink = document.getElementById('f_nsfw_kink').value.trim();
-      currentChar.nsfwData.limit = document.getElementById('f_nsfw_limit').value.trim();
-      currentChar.nsfwData.desc = document.getElementById('f_nsfw_desc').value.trim();
+      if (!currentChar.nsfwData) currentChar.nsfwData = { extra: [] };
       return currentChar;
     }
 
@@ -2446,7 +2695,28 @@
       if (url) window.open(url + '&owner=1', '_blank');
     }
 
+    function ensureStandardSections(charObj) {
+      if (!charObj.sections) charObj.sections = [];
+      const defaultSecs = [
+        { key: 'info', title: 'Thông tin nhân vật', caption: '', thumb: '', banner: '', content: '' },
+        { key: 'npcs', title: 'NPCs', caption: '', thumb: '', banner: '', content: '' },
+        { key: 'setting', title: 'Bối cảnh', caption: '', thumb: '', banner: '', content: '', subItems: [] },
+        { key: 'nsfw', title: 'NSFW', caption: '', thumb: '', banner: '', content: '', subItems: [] }
+      ];
+      defaultSecs.forEach(def => {
+        let existing = charObj.sections.find(s => s.key === def.key);
+        if (!existing) {
+          charObj.sections.push(JSON.parse(JSON.stringify(def)));
+        } else {
+          if (!existing.title) existing.title = def.title;
+          if (existing.subItems === undefined) existing.subItems = [];
+        }
+      });
+      charObj.sections = charObj.sections.filter(s => s.key !== 'relation');
+    }
+
     function populateFormFromChar() {
+      ensureStandardSections(currentChar);
       document.getElementById('f_name').value = currentChar.name || '';
       document.getElementById('f_nickname').value = currentChar.nickname || '';
       document.getElementById('f_age').value = currentChar.age || '';
@@ -2472,6 +2742,7 @@
       renderAvatarPreview();
       renderFieldIcons();
       renderCustomFields();
+      renderSettingDirect();
       renderNsfwFields();
       renderSectionConfigs();
       renderNpcs();
@@ -2538,7 +2809,6 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !canEdit);
       });
-      if (!document.getElementById('vModalBackdrop').classList.contains('hidden')) closeSectionModal();
       renderDecors(getCurrentViewerPage());
     }
 
@@ -2547,6 +2817,7 @@
     }
 
     function initViewer(char) {
+      ensureStandardSections(char);
       viewerChar = char;
       viewerCanEdit = false; // Luôn khóa sửa mặc định khi vào trang xem
       document.body.classList.remove('creator-mode');
@@ -2572,8 +2843,13 @@
       const grid = document.getElementById('vMenuGrid');
       grid.innerHTML = '';
       const charName = char.name || '';
+      const hasSectionData = (sec) => {
+        if (sec.key === 'relation') return false;
+        return true; // Luôn hiển thị đầy đủ các mục Bối cảnh, NPCs, NSFW ở menu
+      };
+
       (char.sections || []).forEach((sec, idx) => {
-        if (sec.key === 'relation') return; // Bỏ mục sơ đồ riêng, chỉ nằm trong NPCs
+        if (!hasSectionData(sec)) return;
         let displayTitle = sec.title || '';
         if (sec.key === 'info' && charName) displayTitle = displayTitle.replace(/nhân vật/gi, charName);
         const thumbSrc = sec.thumb || char.avatar;
@@ -2604,7 +2880,11 @@
         if (idx >= 0) list[idx] = viewerChar; else list.unshift(viewerChar);
         localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
       }
+      const savedPage = getCurrentViewerPage();
+      const wasEditing = viewerCanEdit;
       initViewer(viewerChar);
+      if (wasEditing) setViewerEditMode(true);
+      renderDecors(savedPage);
       alert('Đã cập nhật và lưu lên Database!');
     }
 
@@ -2669,29 +2949,39 @@
       if (!n) return;
       activeNpcDecorKey = 'npc_' + npcIdx;
       document.getElementById('vModalTitle').textContent = n.name || 'NPC';
+      const subItems = n.subItems || [];
+
+      const makeNpcBlock = (label, val, isCollapse, iconUrl = '') => {
+        if (!val && !label) return '';
+        const icoHtml = iconUrl ? `<img src="${escapeHtml(iconUrl)}" class="field-ai-icon"/>` : '';
+        if (!isCollapse) {
+          return `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--g1-border);"><div class="g1-label" style="display:flex;align-items:center;gap:6px;">${icoHtml}${escapeHtml(label)}</div><div style="white-space:pre-line; margin-top:4px;">${escapeHtml(val)}</div></div>`;
+        }
+        return `
+          <div style="margin-top:8px;">
+            <button type="button" onclick="toggleViewerSubItem(this)" class="sub-toggle-btn">
+              <span style="display:inline-flex; align-items:center; gap:7px;">${icoHtml}${escapeHtml(label)}</span><span class="sub-arrow">▼</span>
+            </button>
+            <div class="hidden sub-toggle-body">${escapeHtml(val)}</div>
+          </div>`;
+      };
+
+      const bannerSrc = n.banner || n.avatar || viewerChar.avatar;
+      const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
+      const subHtml = subItems.map(it => makeNpcBlock(it.label, it.value, it.isCollapsed !== false, it.icon)).join('');
+      const legacyDesc = n.desc ? makeNpcBlock('Mô tả', n.desc, true) : '';
+
       document.getElementById('vModalBody').innerHTML = `
-        <div class="g1-wrap">
-          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-            <button class="cute-btn sm" onclick="openSectionModal(1)">← Quay lại danh sách NPC</button>
-            ${viewerCanEdit ? `<label class="cute-btn sm blue">Đổi ảnh NPC <input type="file" accept="image/*" hidden onchange="inlineUploadImg(this, 'npc', ${npcIdx})"/></label>` : ''}
-          </div>
-          <div class="g1-card">
-            <div class="g1-tape"></div>
-            <div class="g1-stamp"></div>
-            <div class="g1-top">
-              <img class="g1-avatar" src="${n.avatar || viewerChar.avatar || ''}" alt=""/>
-              <div>
-                <h3 class="g1-name">${escapeHtml(n.name || 'Chưa đặt tên')}</h3>
-                <div class="g1-sub">${escapeHtml(n.category || 'NPCs')} · ${escapeHtml(n.relation || 'Liên kết')}</div>
-              </div>
-            </div>
-            <div class="g1-row"><div class="g1-label">Mối quan hệ</div><div class="g1-val">${escapeHtml(n.relation || '—')}</div></div>
-            <div class="g1-row"><div class="g1-label">Phân loại</div><div class="g1-val">${escapeHtml(n.category || 'NPCs')}</div></div>
-            <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #e5d7bd; font-size:0.9rem; white-space:pre-line;">
-              ${escapeHtml(n.desc || 'Chưa có mô tả chi tiết cho NPC này.')}
-            </div>
-          </div>
-        </div>`;
+        <div style="margin-bottom:12px;">
+          <button type="button" class="cute-btn sm" onclick="openSectionModal(1)">← Quay lại danh sách NPC</button>
+        </div>
+        ${bannerHtml}
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <h2 style="font-family:'Fredoka',sans-serif; margin:0; font-size:1.6rem; color:var(--v-text);">${escapeHtml(n.name || 'NPC')}</h2>
+          ${n.relation ? `<span class="tag-pill">${escapeHtml(n.relation)}</span>` : ''}
+        </div>
+        ${subHtml || legacyDesc || '<p style="opacity:0.75;">Chưa có thông tin chi tiết.</p>'}
+      `;
       renderDecors(activeNpcDecorKey);
     }
 
@@ -2802,23 +3092,49 @@
             </div>`).join('')}</div>` : ''}`;
       } else if (sec.key === 'nsfw') {
         const nd = viewerChar.nsfwData || {};
-        const extraNsfw = (nd.extra || []).filter(x => x.label && x.value)
-          .map(x => `<div class="g1-row"><div class="g1-label">${escapeHtml(x.label)}</div><div class="g1-val">${escapeHtml(x.value)}</div></div>`).join('');
-        const hasAny = nd.kink || nd.limit || nd.desc || extraNsfw || sec.content;
-        body.innerHTML = editBtn + (hasAny ? `
-          <div id="nsfwGate" style="text-align:center; padding:18px 8px;">
-            <p style="font-weight:700;">Mục này có thể chứa nội dung 18+.</p>
-            <button class="v-modal-close" style="width:auto; padding:8px 18px; border-radius:14px;" onclick="document.getElementById('nsfwGate').classList.add('hidden'); document.getElementById('nsfwRealContent').classList.remove('hidden');">Xác nhận xem</button>
+        const renderItemBlock = (it) => {
+          if (!it.label && !it.value) return '';
+          const icoHtml = it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : '';
+          if (it.isCollapsed === false) {
+            return `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--g1-border);"><div class="g1-label" style="display:flex;align-items:center;gap:6px;">${icoHtml}${escapeHtml(it.label)}</div><div style="white-space:pre-line; margin-top:4px;">${escapeHtml(it.value)}</div></div>`;
+          }
+          return `<div style="margin-top:8px;"><button type="button" onclick="toggleViewerSubItem(this)" class="sub-toggle-btn"><span style="display:inline-flex; align-items:center; gap:7px;">${icoHtml}${escapeHtml(it.label)}</span><span class="sub-arrow">▼</span></button><div class="hidden sub-toggle-body">${escapeHtml(it.value)}</div></div>`;
+        };
+        const allItemsHtml = [...(nd.extra || []), ...(sec.subItems || [])].map(renderItemBlock).join('');
+        const bannerHtml = sec.banner ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(sec.banner)}" alt=""/></div>` : '';
+        body.innerHTML = editBtn + `
+          <div id="nsfwGate" style="text-align:center; padding:26px 12px;">
+            <p style="font-weight:700; font-size:1.05rem; margin-bottom:14px;">Nội dung này dành cho người trên 18 tuổi.<br/>Bạn xác nhận đã đủ 18 tuổi để tiếp tục xem?</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="cute-btn primary" onclick="document.getElementById('nsfwGate').classList.add('hidden'); document.getElementById('nsfwRealContent').classList.remove('hidden');">Xác nhận trên 18 tuổi</button>
+              <button type="button" class="cute-btn" onclick="closeSectionModal()">Quay lại</button>
+            </div>
           </div>
           <div id="nsfwRealContent" class="hidden">
-            ${nd.kink ? `<div class="g1-row"><div class="g1-label">Xu hướng</div><div class="g1-val">${escapeHtml(nd.kink)}</div></div>` : ''}
-            ${nd.limit ? `<div class="g1-row"><div class="g1-label">Giới hạn</div><div class="g1-val">${escapeHtml(nd.limit)}</div></div>` : ''}
-            ${extraNsfw}
-            ${(nd.desc || sec.content) ? `<div style="margin-top:10px; white-space:pre-line;">${escapeHtml(nd.desc || sec.content)}</div>` : ''}
-          </div>` : '');
+            ${bannerHtml}
+            ${sec.content ? `<div style="margin-bottom:10px; white-space:pre-line;">${escapeHtml(sec.content)}</div>` : ''}
+            ${allItemsHtml}
+          </div>`;
       } else {
+        const subItems = sec.subItems || [];
+        const makeSetBlock = (label, val, isCollapse, iconUrl = '') => {
+          if (!val && !label) return '';
+          const icoHtml = iconUrl ? `<img src="${escapeHtml(iconUrl)}" class="field-ai-icon"/>` : '';
+          if (!isCollapse) {
+            return `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--g1-border);"><div class="g1-label" style="display:flex;align-items:center;gap:6px;">${icoHtml}${escapeHtml(label)}</div><div style="white-space:pre-line; margin-top:4px;">${escapeHtml(val)}</div></div>`;
+          }
+          return `
+            <div style="margin-top:8px;">
+              <button type="button" onclick="toggleViewerSubItem(this)" class="sub-toggle-btn">
+                <span style="display:inline-flex; align-items:center; gap:7px;">${icoHtml}${escapeHtml(label)}</span><span class="sub-arrow">▼</span>
+              </button>
+              <div class="hidden sub-toggle-body">${escapeHtml(val)}</div>
+            </div>`;
+        };
+        const bannerHtml = sec.banner ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(sec.banner)}" alt=""/></div>` : '';
+        const subHtml = subItems.map(it => makeSetBlock(it.label, it.value, it.isCollapsed !== false, it.icon)).join('');
         const text = sec.content || '';
-        body.innerHTML = editBtn + (text ? `<div style="white-space:pre-line;">${escapeHtml(text)}</div>` : '');
+        body.innerHTML = editBtn + bannerHtml + (text ? `<div style="white-space:pre-line; margin-bottom:10px;">${escapeHtml(text)}</div>` : '') + subHtml;
       }
       document.getElementById('vModalBackdrop').classList.remove('hidden');
       renderDecors(sec.key);
@@ -2939,12 +3255,13 @@
         return;
       }
 
-      if (ADMIN_PIN) {
+      if (ADMIN_PIN && localStorage.getItem('pin_ok_' + ADMIN_PIN) !== '1') {
         const inputPin = prompt('Nhập mã PIN để vào Trang Tạo Character:');
         if (inputPin !== ADMIN_PIN) {
           document.body.innerHTML = '<div style="padding:40px; text-align:center; font-weight:700;">🔒 Sai mã PIN!</div>';
           return;
         }
+        localStorage.setItem('pin_ok_' + ADMIN_PIN, '1');
       }
 
       localStorage.setItem('is_char_owner', '1');
