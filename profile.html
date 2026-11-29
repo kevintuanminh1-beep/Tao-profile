@@ -12,16 +12,16 @@
 
   <style>
     :root {
-      /* Bảng màu Ảnh 1 - Trang Tạo */
-      --c-bg: #f2c69e;
-      --c-border: #5a463b;
-      --c-yellow: #fdf0b8;
-      --c-pink: #fbe3e4;
-      --c-blue: #d6eef8;
-      --c-tag-orange: #f4b68c;
-      --c-tag-blue: #b8d8eb;
-      --c-tag-pink: #f8cdcf;
-      --c-white: #fffdf9;
+      /* Bảng màu Trang Tạo - Tone trầm dịu mắt */
+      --c-bg: #cfc3b4;
+      --c-border: #4d433d;
+      --c-yellow: #e6dccb;
+      --c-pink: #e3d3d4;
+      --c-blue: #cedbe0;
+      --c-tag-orange: #d9baa3;
+      --c-tag-blue: #b9cdd6;
+      --c-tag-pink: #debcc0;
+      --c-white: #f2ede4;
 
       /* Bảng màu Ảnh 2 - Trang Xem */
       --v-bg: #2a3343;
@@ -198,10 +198,10 @@
     }
 
     .cute-btn:disabled { opacity: 0.55; cursor: wait; }
-    .cute-btn.primary { background: #f8cdcf; }
-    .cute-btn.accent { background: #f4b68c; }
-    .cute-btn.blue { background: #b8d8eb; }
-    .cute-btn.danger { background: #ffb8b8; padding: 6px 10px; font-size: 0.82rem; }
+    .cute-btn.primary { background: #debcc0; }
+    .cute-btn.accent { background: #d9baa3; }
+    .cute-btn.blue { background: #b9cdd6; }
+    .cute-btn.danger { background: #dfb3b3; padding: 6px 10px; font-size: 0.82rem; }
     .cute-btn.sm { padding: 6px 12px; font-size: 0.84rem; }
 
     .custom-field-item {
@@ -209,7 +209,7 @@
       grid-template-columns: 1fr 1.5fr auto;
       gap: 10px;
       align-items: center;
-      background: rgba(255, 253, 249, 0.7);
+      background: rgba(242, 237, 228, 0.72);
       padding: 10px;
       border-radius: 14px;
       border: 1.6px dashed var(--c-border);
@@ -219,7 +219,7 @@
     .section-config-list { display: flex; flex-direction: column; gap: 12px; }
 
     .section-config-item {
-      background: rgba(255, 253, 249, 0.82);
+      background: rgba(242, 237, 228, 0.78);
       border: 1.8px solid var(--c-border);
       border-radius: 16px;
       padding: 12px;
@@ -234,7 +234,7 @@
       height: 72px;
       border: 1.8px solid var(--c-border);
       border-radius: 14px;
-      background: #fff;
+      background: var(--c-white);
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -244,13 +244,13 @@
       font-size: 0.72rem;
       text-align: center;
       font-weight: 700;
-      color: #8b7365;
+      color: #7d6d63;
     }
 
     .thumb-upload img { width: 100%; height: 100%; object-fit: cover; }
 
     .npc-item {
-      background: rgba(255, 253, 249, 0.86);
+      background: rgba(242, 237, 228, 0.82);
       border: 1.8px solid var(--c-border);
       border-radius: 16px;
       padding: 14px;
@@ -297,7 +297,7 @@
     .share-result {
       margin-top: 14px;
       padding: 14px;
-      background: #fff;
+      background: var(--c-white);
       border: 2px solid var(--c-border);
       border-radius: 16px;
     }
@@ -312,7 +312,7 @@
     }
 
     .saved-char-card {
-      background: #fff;
+      background: var(--c-white);
       border: 1.8px solid var(--c-border);
       border-radius: 16px;
       padding: 10px;
@@ -1362,7 +1362,7 @@
 
       <div class="acc-body collapsed">
         <!-- ẢNH NỀN & FONT CHỮ -->
-        <div style="background:rgba(255,253,249,0.85); border:1.8px solid var(--c-border); border-radius:16px; padding:12px; margin-bottom:14px;">
+        <div style="background:rgba(242,237,228,0.82); border:1.8px solid var(--c-border); border-radius:16px; padding:12px; margin-bottom:14px;">
           <div class="form-grid">
             <div class="field-group full">
               <label class="field-label">🖼️ Ảnh nền (Để trống sẽ dùng giao diện mặc định)</label>
@@ -1428,7 +1428,7 @@
     </section>
 
     <!-- KHỐI 3: BỐI CẢNH (ẤN VÀO MỚI MỞ) -->
-    <section class="cute-card card-yellow" style="background:#fef7e6;">
+    <section class="cute-card card-yellow" style="background:#dfd7c8;">
       <div class="card-header acc-header" onclick="toggleAcc(this)">
         <div class="card-title-wrap">
           <div class="radio-dot"></div>
@@ -1437,7 +1437,7 @@
         <span class="acc-arrow">▼</span>
       </div>
       <div class="acc-body collapsed">
-        <div style="padding:10px; background:rgba(255,255,255,0.8); border:1.6px solid var(--c-border); border-radius:14px; margin-bottom:12px;">
+        <div style="padding:10px; background:rgba(242,237,228,0.82); border:1.6px solid var(--c-border); border-radius:14px; margin-bottom:12px;">
           <label class="field-label">🖼️ Ảnh bìa ngang lớn ở đầu trang Bối cảnh</label>
           <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
             <label class="cute-btn sm blue">
@@ -1542,14 +1542,8 @@
     </section>
   </div>
 
-  <!-- MODAL CHỌN ẢNH / ICON (TỪ THƯ VIỆN HOẶC DÁN LINK) -->
-  <div id="aiIconModal" class="v-modal-backdrop hidden" onclick="if(event.target.id==='aiIconModal') this.classList.add('hidden')">
-    <div class="v-modal" style="max-width:440px; background:#fdf0b8; border-color:#5a463b; box-shadow:0 8px 0 #d9a77e;">
-      <div class="v-modal-head" style="border-color:#e4cfa0;">
-        <h3 style="color:#5a463b;">🖼️ Thêm Ảnh / Icon</h3>
-        <button class="v-modal-close" style="background:#5a463b;" onclick="document.getElementById('aiIconModal').classList.add('hidden')">✕</button>
-      </div>
-      <div class="v-modal-body" style="color:#5a463b;">
+  <!-- KHỐI 4: MỤC NSFW CHI TIẾT (ẤN VÀO MỚI MỞ) -->
+    <section class="cute-card card-pink" style="background:#decdd0;">
         <div style="display:flex; flex-direction:column; gap:10px;">
           <label class="cute-btn primary" style="width:100%;">
             📷 Chọn ảnh từ Thư viện máy
@@ -3624,7 +3618,7 @@
       const badge = document.getElementById('dbStatusBadge');
       if (sb) {
         badge.textContent = '🟢 Đã kết nối Supabase Database';
-        badge.style.background = '#c8f0d4';
+        badge.style.background = '#bfd6c5';
       } else {
         badge.textContent = '🟡 Chưa điền mã Supabase';
       }
