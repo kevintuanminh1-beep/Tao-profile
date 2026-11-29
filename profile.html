@@ -825,6 +825,16 @@
       line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
     .ai-plus-btn:hover { background: #f8cdcf; }
+    .circle-add-btn {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1.6px solid var(--c-border); background: #d9baa3;
+      color: var(--c-border); font-weight: 700; font-size: 0.9rem;
+      line-height: 1; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0; padding: 0;
+    }
+    .circle-add-btn:hover { background: #debcc0; transform: scale(1.06); }
+    .inline-cf-slot { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+    .inline-cf-slot:empty { display: none; }
 
     /* Công tắc chế độ Chủ web / Khách xem ở đầu Trang Xem */
     .owner-switch-bar {
@@ -1279,65 +1289,87 @@
 
           <div class="form-grid">
             <div class="field-group">
-              <div class="label-row"><span class="label-left"><img id="ico_name" class="field-ai-icon hidden"/><label class="field-label">Tên nhân vật *</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('name')" title="Tạo icon AI">+</button></div>
+              <div class="label-row"><span class="label-left"><img id="ico_name" class="field-ai-icon hidden"/><label class="field-label">Tên nhân vật *</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('name')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('name')" title="Thêm icon">🖼️</button></span></div>
               <input id="f_name" class="cute-input" />
             </div>
+            <div class="inline-cf-slot" id="cf_slot_name"></div>
+
             <div class="field-group" id="fg_nickname">
-              <div class="label-row"><span class="label-left"><img id="ico_nickname" class="field-ai-icon hidden"/><label class="field-label">Biệt danh</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('nickname')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('nickname')" title="Xóa mục này">✕</button></span></div>
+              <div class="label-row"><span class="label-left"><img id="ico_nickname" class="field-ai-icon hidden"/><label class="field-label">Biệt danh</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('nickname')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('nickname')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('nickname')" title="Xóa mục này">✕</button></span></div>
               <input id="f_nickname" class="cute-input" />
             </div>
+            <div class="inline-cf-slot" id="cf_slot_nickname"></div>
+
             <div class="field-group" id="fg_age">
-              <div class="label-row"><span class="label-left"><img id="ico_age" class="field-ai-icon hidden"/><label class="field-label">Tuổi</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('age')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('age')" title="Xóa mục này">✕</button></span></div>
+              <div class="label-row"><span class="label-left"><img id="ico_age" class="field-ai-icon hidden"/><label class="field-label">Tuổi</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('age')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('age')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('age')" title="Xóa mục này">✕</button></span></div>
               <input id="f_age" class="cute-input" />
             </div>
+            <div class="inline-cf-slot" id="cf_slot_age"></div>
+
             <div class="field-group" id="fg_gender">
-              <div class="label-row"><span class="label-left"><img id="ico_gender" class="field-ai-icon hidden"/><label class="field-label">Giới tính</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('gender')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('gender')" title="Xóa mục này">✕</button></span></div>
+              <div class="label-row"><span class="label-left"><img id="ico_gender" class="field-ai-icon hidden"/><label class="field-label">Giới tính</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('gender')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('gender')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('gender')" title="Xóa mục này">✕</button></span></div>
               <input id="f_gender" class="cute-input" />
             </div>
+            <div class="inline-cf-slot" id="cf_slot_gender"></div>
+
             <div class="field-group" id="fg_birthday">
-              <div class="label-row"><span class="label-left"><img id="ico_birthday" class="field-ai-icon hidden"/><label class="field-label">Ngày sinh</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('birthday')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('birthday')" title="Xóa mục này">✕</button></span></div>
+              <div class="label-row"><span class="label-left"><img id="ico_birthday" class="field-ai-icon hidden"/><label class="field-label">Ngày sinh</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('birthday')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('birthday')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('birthday')" title="Xóa mục này">✕</button></span></div>
               <input id="f_birthday" class="cute-input" />
             </div>
+            <div class="inline-cf-slot" id="cf_slot_birthday"></div>
+
             <div class="field-group" id="fg_height">
-              <div class="label-row"><span class="label-left"><img id="ico_height" class="field-ai-icon hidden"/><label class="field-label">Chiều cao / Cân nặng</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('height')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('height')" title="Xóa mục này">✕</button></span></div>
+              <div class="label-row"><span class="label-left"><img id="ico_height" class="field-ai-icon hidden"/><label class="field-label">Chiều cao / Cân nặng</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('height')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('height')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('height')" title="Xóa mục này">✕</button></span></div>
               <input id="f_height" class="cute-input" />
             </div>
+            <div class="inline-cf-slot" id="cf_slot_height"></div>
           </div>
         </div>
 
         <div class="form-grid">
           <div class="field-group" id="fg_location">
-            <div class="label-row"><span class="label-left"><img id="ico_location" class="field-ai-icon hidden"/><label class="field-label">Nơi ở / Xuất thân</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('location')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('location')" title="Xóa mục này">✕</button></span></div>
+            <div class="label-row"><span class="label-left"><img id="ico_location" class="field-ai-icon hidden"/><label class="field-label">Nơi ở / Xuất thân</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('location')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('location')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('location')" title="Xóa mục này">✕</button></span></div>
             <input id="f_location" class="cute-input" />
           </div>
+          <div class="inline-cf-slot" id="cf_slot_location"></div>
+
           <div class="field-group" id="fg_role">
-            <div class="label-row"><span class="label-left"><img id="ico_role" class="field-ai-icon hidden"/><label class="field-label">Nghề nghiệp / Vai trò</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('role')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('role')" title="Xóa mục này">✕</button></span></div>
+            <div class="label-row"><span class="label-left"><img id="ico_role" class="field-ai-icon hidden"/><label class="field-label">Nghề nghiệp / Vai trò</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('role')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('role')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('role')" title="Xóa mục này">✕</button></span></div>
             <input id="f_role" class="cute-input" />
           </div>
+          <div class="inline-cf-slot" id="cf_slot_role"></div>
+
           <div class="field-group" id="fg_likes">
-            <div class="label-row"><span class="label-left"><img id="ico_likes" class="field-ai-icon hidden"/><label class="field-label">Sở thích</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('likes')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('likes')" title="Xóa mục này">✕</button></span></div>
+            <div class="label-row"><span class="label-left"><img id="ico_likes" class="field-ai-icon hidden"/><label class="field-label">Sở thích</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('likes')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('likes')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('likes')" title="Xóa mục này">✕</button></span></div>
             <input id="f_likes" class="cute-input" />
           </div>
+          <div class="inline-cf-slot" id="cf_slot_likes"></div>
+
           <div class="field-group" id="fg_dislikes">
-            <div class="label-row"><span class="label-left"><img id="ico_dislikes" class="field-ai-icon hidden"/><label class="field-label">Ghét</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('dislikes')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('dislikes')" title="Xóa mục này">✕</button></span></div>
+            <div class="label-row"><span class="label-left"><img id="ico_dislikes" class="field-ai-icon hidden"/><label class="field-label">Ghét</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('dislikes')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('dislikes')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('dislikes')" title="Xóa mục này">✕</button></span></div>
             <input id="f_dislikes" class="cute-input" />
           </div>
+          <div class="inline-cf-slot" id="cf_slot_dislikes"></div>
+
           <div class="field-group full" id="fg_personality">
-            <div class="label-row"><span class="label-left"><img id="ico_personality" class="field-ai-icon hidden"/><label class="field-label">Tính cách</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('personality')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('personality')" title="Xóa mục này">✕</button></span></div>
+            <div class="label-row"><span class="label-left"><img id="ico_personality" class="field-ai-icon hidden"/><label class="field-label">Tính cách</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('personality')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('personality')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('personality')" title="Xóa mục này">✕</button></span></div>
             <textarea id="f_personality" class="cute-textarea"></textarea>
             <div class="mini-switch-wrap" onclick="toggleFieldSwitch('personality')">
               <div id="sw_personality" class="mini-switch on"></div>
               <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
             </div>
           </div>
+          <div class="inline-cf-slot" id="cf_slot_personality"></div>
+
           <div class="field-group full" id="fg_bio">
-            <div class="label-row"><span class="label-left"><img id="ico_bio" class="field-ai-icon hidden"/><label class="field-label">Tiểu sử / Ghi chú</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('bio')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('bio')" title="Xóa mục này">✕</button></span></div>
+            <div class="label-row"><span class="label-left"><img id="ico_bio" class="field-ai-icon hidden"/><label class="field-label">Tiểu sử / Ghi chú</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="circle-add-btn" onclick="addCustomFieldUnder('bio')" title="Thêm ô điền mục bên dưới">+</button><button type="button" class="ai-plus-btn" onclick="openAiIconModal('bio')" title="Thêm icon">🖼️</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('bio')" title="Xóa mục này">✕</button></span></div>
             <textarea id="f_bio" class="cute-textarea"></textarea>
             <div class="mini-switch-wrap" onclick="toggleFieldSwitch('bio')">
               <div id="sw_bio" class="mini-switch on"></div>
               <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
             </div>
           </div>
+          <div class="inline-cf-slot" id="cf_slot_bio"></div>
         </div>
 
         <div style="margin-top: 16px;">
@@ -2307,6 +2339,12 @@
       renderNsfwFields();
     }
 
+    function addNsfwFieldAfter(idx) {
+      if (!currentChar.nsfwData) currentChar.nsfwData = { kink: '', limit: '', desc: '', extra: [] };
+      currentChar.nsfwData.extra.splice(idx + 1, 0, { label: '', value: '' });
+      renderNsfwFields();
+    }
+
     function renderNsfwFields() {
       const wrap = document.getElementById('nsfwFieldsList');
       if (!wrap) return;
@@ -2318,7 +2356,10 @@
         div.innerHTML = `
           <input class="cute-input" placeholder="Tên mục NSFW" value="${escapeHtml(item.label)}" oninput="currentChar.nsfwData.extra[${idx}].label = this.value"/>
           <input class="cute-input" placeholder="Nội dung" value="${escapeHtml(item.value)}" oninput="currentChar.nsfwData.extra[${idx}].value = this.value"/>
-          <button type="button" class="cute-btn danger" onclick="currentChar.nsfwData.extra.splice(${idx},1); renderNsfwFields();">Xóa</button>`;
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="circle-add-btn" onclick="addNsfwFieldAfter(${idx})" title="Thêm ô điền mục bên dưới">+</button>
+            <button type="button" class="cute-btn danger" onclick="currentChar.nsfwData.extra.splice(${idx},1); renderNsfwFields();">Xóa</button>
+          </div>`;
         wrap.appendChild(div);
       });
     }
@@ -2481,7 +2522,8 @@
           <div style="display:flex; align-items:center; gap:6px;">
             ${item.icon ? `<img src="${escapeHtml(item.icon)}" class="field-ai-icon"/>` : ''}
             <input class="cute-input" style="flex:1;" placeholder="Tên mục (VD: Vương quốc, Lịch sử...)" value="${escapeHtml(item.label)}" oninput="getSettingSection().subItems[${sIdx}].label=this.value"/>
-            <button type="button" class="ai-plus-btn" onclick="openAiIconModal('setting_direct_${sIdx}')" title="Thêm ảnh/icon">+</button>
+            <button type="button" class="circle-add-btn" onclick="getSettingSection().subItems.splice(${sIdx + 1}, 0, {label:'',value:'',icon:'',isCollapsed:true}); renderSettingDirect();" title="Thêm ô điền mục bên dưới">+</button>
+            <button type="button" class="ai-plus-btn" onclick="openAiIconModal('setting_direct_${sIdx}')" title="Thêm ảnh/icon">🖼️</button>
             <button type="button" class="cute-btn danger sm" onclick="getSettingSection().subItems.splice(${sIdx},1); renderSettingDirect();">Xóa</button>
           </div>
           <textarea class="cute-textarea" style="min-height:64px;" placeholder="Mô tả chi tiết mục bối cảnh này..." oninput="getSettingSection().subItems[${sIdx}].value=this.value">${escapeHtml(item.value)}</textarea>
@@ -2507,8 +2549,23 @@
       });
     }
 
-    function addCustomField(label = '', value = '') {
-      currentChar.customFields.push({ label, value, isCollapsed: true });
+    function addCustomField(label = '', value = '', afterKey = '') {
+      currentChar.customFields.push({ label, value, isCollapsed: true, afterKey });
+      renderCustomFields();
+    }
+
+    function addCustomFieldUnder(afterKey) {
+      let insertAt = -1;
+      currentChar.customFields.forEach((f, i) => { if (f.afterKey === afterKey) insertAt = i; });
+      const newItem = { label: '', value: '', isCollapsed: true, afterKey };
+      if (insertAt >= 0) currentChar.customFields.splice(insertAt + 1, 0, newItem);
+      else currentChar.customFields.push(newItem);
+      renderCustomFields();
+    }
+
+    function addCustomFieldAfter(idx) {
+      const ak = (currentChar.customFields[idx] && currentChar.customFields[idx].afterKey) || '';
+      currentChar.customFields.splice(idx + 1, 0, { label: '', value: '', isCollapsed: true, afterKey: ak });
       renderCustomFields();
     }
 
@@ -2518,23 +2575,26 @@
     }
 
     function renderCustomFields() {
+      document.querySelectorAll('.inline-cf-slot').forEach(s => { s.innerHTML = ''; });
       const wrap = document.getElementById('customFieldsList');
       wrap.innerHTML = '';
       currentChar.customFields.forEach((item, idx) => {
         const isOn = item.isCollapsed !== false;
+        const slot = item.afterKey ? document.getElementById('cf_slot_' + item.afterKey) : null;
         const div = document.createElement('div');
         div.className = 'custom-field-item';
         div.innerHTML = `
           <input class="cute-input" placeholder="Tên mục" value="${escapeHtml(item.label)}" oninput="currentChar.customFields[${idx}].label = this.value" />
           <input class="cute-input" placeholder="Nội dung..." value="${escapeHtml(item.value)}" oninput="currentChar.customFields[${idx}].value = this.value" />
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="circle-add-btn" onclick="addCustomFieldAfter(${idx})" title="Thêm ô điền mục bên dưới">+</button>
             <div class="mini-switch-wrap" style="margin:0;" onclick="currentChar.customFields[${idx}].isCollapsed = !${isOn}; renderCustomFields();" title="Bật: Dạng mục · Tắt: Hiện thẳng">
               <div class="mini-switch ${isOn ? 'on' : ''}"></div>
             </div>
             <button type="button" class="cute-btn danger" onclick="removeCustomField(${idx})">Xóa</button>
           </div>
         `;
-        wrap.appendChild(div);
+        (slot || wrap).appendChild(div);
       });
     }
 
@@ -2777,7 +2837,8 @@
                     <div style="display:flex; align-items:center; gap:6px;">
                       ${it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}
                       <input class="cute-input" style="flex:1;" placeholder="Tên mục (VD: Mối quan hệ, Tính cách, Quá khứ...)" value="${escapeHtml(it.label)}" oninput="currentChar.npcs[${idx}].subItems[${sIdx}].label=this.value"/>
-                      <button type="button" class="ai-plus-btn" onclick="openAiIconModal('npc_sub_${idx}_${sIdx}')" title="Thêm ảnh/icon">+</button>
+                      <button type="button" class="circle-add-btn" onclick="currentChar.npcs[${idx}].subItems.splice(${sIdx + 1}, 0, {label:'',value:'',icon:'',isCollapsed:true}); renderNpcs();" title="Thêm ô điền mục bên dưới">+</button>
+                      <button type="button" class="ai-plus-btn" onclick="openAiIconModal('npc_sub_${idx}_${sIdx}')" title="Thêm ảnh/icon">🖼️</button>
                       <button type="button" class="cute-btn danger sm" onclick="currentChar.npcs[${idx}].subItems.splice(${sIdx},1); renderNpcs();">Xóa</button>
                     </div>
                     <textarea class="cute-textarea" style="min-height:56px;" placeholder="Nội dung..." oninput="currentChar.npcs[${idx}].subItems[${sIdx}].value=this.value">${escapeHtml(it.value)}</textarea>
@@ -3298,9 +3359,19 @@
       openInlineEditor(secIdx);
     }
 
-    function inlineAddCustomField(secIdx) {
+    function inlineAddCustomField(secIdx, afterKey = '') {
       if (!viewerChar.customFields) viewerChar.customFields = [];
-      viewerChar.customFields.push({ label: '', value: '', isCollapsed: true });
+      let insertAt = -1;
+      if (afterKey) viewerChar.customFields.forEach((f, i) => { if (f.afterKey === afterKey) insertAt = i; });
+      const item = { label: '', value: '', isCollapsed: true, afterKey };
+      if (insertAt >= 0) viewerChar.customFields.splice(insertAt + 1, 0, item);
+      else viewerChar.customFields.push(item);
+      openInlineEditor(secIdx);
+    }
+
+    function inlineAddCustomFieldAfter(secIdx, cIdx) {
+      const ak = (viewerChar.customFields[cIdx] && viewerChar.customFields[cIdx].afterKey) || '';
+      viewerChar.customFields.splice(cIdx + 1, 0, { label: '', value: '', isCollapsed: true, afterKey: ak });
       openInlineEditor(secIdx);
     }
 
@@ -3348,6 +3419,26 @@
         const cf = viewerChar.collapseFields;
         const customFields = viewerChar.customFields || [];
 
+        const renderInlineAnchored = (key) => customFields
+          .map((it, cIdx) => ({ it, cIdx }))
+          .filter(x => x.it.afterKey === key)
+          .map(({ it, cIdx }) => {
+            const isOn = it.isCollapsed !== false;
+            return `
+              <div style="grid-column:1/-1; border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px; background:#faf6ef;">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
+                  <button type="button" class="circle-add-btn" onclick="inlineAddCustomFieldAfter(${secIdx}, ${cIdx})" title="Thêm ô điền mục bên dưới">+</button>
+                  <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
+                </div>
+                <textarea class="cute-textarea" style="min-height:50px;" placeholder="Nội dung..." oninput="viewerChar.customFields[${cIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
+                <div class="mini-switch-wrap" style="margin:0;" onclick="viewerChar.customFields[${cIdx}].isCollapsed = !${isOn}; openInlineEditor(${secIdx});">
+                  <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                  <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                </div>
+              </div>`;
+          }).join('');
+
         html += `
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -3355,25 +3446,36 @@
               <input class="cute-input" style="flex:1; min-width:140px;" value="${escapeHtml(viewerChar.avatar || '')}" placeholder="Hoặc dán link Avatar..." oninput="viewerChar.avatar = this.value.trim()"/>
             </div>
             <div>
-              <label class="field-label">Tên nhân vật *</label>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                <label class="field-label">Tên nhân vật *</label>
+                <button type="button" class="circle-add-btn" onclick="inlineAddCustomField(${secIdx}, 'name')" title="Thêm ô điền mục bên dưới">+</button>
+              </div>
               <input class="cute-input" value="${escapeHtml(viewerChar.name)}" oninput="viewerChar.name = this.value"/>
             </div>
+            ${renderInlineAnchored('name')}
+
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
-              ${INLINE_INFO_FIELDS.filter(f => !hidden.includes(f.key)).map(f => `
+              ${INLINE_INFO_FIELDS.map(f => (hidden.includes(f.key) ? '' : `
                 <div>
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
                     <label class="field-label">${f.label}</label>
-                    <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, '${f.key}')" title="Xóa mục này">✕</button>
+                    <span style="display:inline-flex; gap:4px;">
+                      <button type="button" class="circle-add-btn" onclick="inlineAddCustomField(${secIdx}, '${f.key}')" title="Thêm ô điền mục bên dưới">+</button>
+                      <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, '${f.key}')" title="Xóa mục này">✕</button>
+                    </span>
                   </div>
                   <input class="cute-input" value="${escapeHtml(viewerChar[f.key] || '')}" oninput="viewerChar['${f.key}'] = this.value"/>
-                </div>`).join('')}
+                </div>`) + renderInlineAnchored(f.key)).join('')}
             </div>
 
             ${!hidden.includes('personality') ? `
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
                   <label class="field-label">Tính cách</label>
-                  <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, 'personality')" title="Xóa mục này">✕</button>
+                  <span style="display:inline-flex; gap:4px;">
+                    <button type="button" class="circle-add-btn" onclick="inlineAddCustomField(${secIdx}, 'personality')" title="Thêm ô điền mục bên dưới">+</button>
+                    <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, 'personality')" title="Xóa mục này">✕</button>
+                  </span>
                 </div>
                 <textarea class="cute-textarea" oninput="viewerChar.personality = this.value">${escapeHtml(viewerChar.personality || '')}</textarea>
                 <div class="mini-switch-wrap" onclick="viewerChar.collapseFields.personality = !${cf.personality !== false}; openInlineEditor(${secIdx});">
@@ -3381,12 +3483,16 @@
                   <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
                 </div>
               </div>` : ''}
+            ${renderInlineAnchored('personality')}
 
             ${!hidden.includes('bio') ? `
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
                   <label class="field-label">Tiểu sử / Ghi chú</label>
-                  <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, 'bio')" title="Xóa mục này">✕</button>
+                  <span style="display:inline-flex; gap:4px;">
+                    <button type="button" class="circle-add-btn" onclick="inlineAddCustomField(${secIdx}, 'bio')" title="Thêm ô điền mục bên dưới">+</button>
+                    <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, 'bio')" title="Xóa mục này">✕</button>
+                  </span>
                 </div>
                 <textarea class="cute-textarea" oninput="viewerChar.bio = this.value">${escapeHtml(viewerChar.bio || '')}</textarea>
                 <div class="mini-switch-wrap" onclick="viewerChar.collapseFields.bio = !${cf.bio !== false}; openInlineEditor(${secIdx});">
@@ -3394,6 +3500,7 @@
                   <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
                 </div>
               </div>` : ''}
+            ${renderInlineAnchored('bio')}
           </div>
 
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
@@ -3405,11 +3512,13 @@
               </div>
             </div>
             ${customFields.map((it, cIdx) => {
+              if (it.afterKey) return '';
               const isOn = it.isCollapsed !== false;
               return `
                 <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                   <div style="display:flex; gap:6px; align-items:center;">
                     <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
+                    <button type="button" class="circle-add-btn" onclick="inlineAddCustomFieldAfter(${secIdx}, ${cIdx})" title="Thêm ô điền mục bên dưới">+</button>
                     <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
                   </div>
                   <textarea class="cute-textarea" style="min-height:54px;" placeholder="Nội dung..." oninput="viewerChar.customFields[${cIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
@@ -3452,8 +3561,9 @@
                     const isOn = it.isCollapsed !== false;
                     return `
                       <div style="background:#fff; border:1.5px dashed #8c7f70; border-radius:10px; padding:7px; margin-bottom:6px; display:flex; flex-direction:column; gap:5px;">
-                        <div style="display:flex; gap:6px;">
+                        <div style="display:flex; gap:6px; align-items:center;">
                           <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.npcs[${nIdx}].subItems[${sIdx}].label = this.value"/>
+                          <button type="button" class="circle-add-btn" onclick="viewerChar.npcs[${nIdx}].subItems.splice(${sIdx + 1}, 0, {label:'',value:'',icon:'',isCollapsed:true}); openInlineEditor(${secIdx});" title="Thêm ô điền mục bên dưới">+</button>
                           <button type="button" class="cute-btn danger sm" onclick="viewerChar.npcs[${nIdx}].subItems.splice(${sIdx},1); openInlineEditor(${secIdx});">Xóa</button>
                         </div>
                         <textarea class="cute-textarea" style="min-height:48px;" placeholder="Nội dung..." oninput="viewerChar.npcs[${nIdx}].subItems[${sIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
@@ -3489,8 +3599,9 @@
               const isOn = it.isCollapsed !== false;
               return `
                 <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:5px;">
-                  <div style="display:flex; gap:6px;">
+                  <div style="display:flex; gap:6px; align-items:center;">
                     <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.sections[${secIdx}].subItems[${sIdx}].label = this.value"/>
+                    <button type="button" class="circle-add-btn" onclick="viewerChar.sections[${secIdx}].subItems.splice(${sIdx + 1}, 0, {label:'',value:'',icon:'',isCollapsed:true}); openInlineEditor(${secIdx});" title="Thêm ô điền mục bên dưới">+</button>
                     <button type="button" class="cute-btn danger sm" onclick="viewerChar.sections[${secIdx}].subItems.splice(${sIdx},1); openInlineEditor(${secIdx});">Xóa</button>
                   </div>
                   <textarea class="cute-textarea" style="min-height:54px;" placeholder="Nội dung..." oninput="viewerChar.sections[${secIdx}].subItems[${sIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
@@ -3605,10 +3716,23 @@
               <div class="hidden sub-toggle-body">${escapeHtml(val)}</div>
             </div>`;
         };
+        const renderAnchoredCustom = (afterKey, asRowIfOpen = true) => {
+          return (viewerChar.customFields || [])
+            .filter(f => f.afterKey === afterKey && (f.label || f.value))
+            .map(f => {
+              if (f.isCollapsed === false && asRowIfOpen) {
+                return `<div class="g1-row"><div class="g1-label">${escapeHtml(f.label)}</div><div class="g1-val" style="white-space:pre-line;">${escapeHtml(f.value)}</div></div>`;
+              }
+              return makeSubBlock(f.label, f.value, f.isCollapsed !== false);
+            }).join('');
+        };
+
         const subBlocks = [
           makeSubBlock('Tính cách', viewerChar.personality, cf.personality !== false, icons.personality),
+          renderAnchoredCustom('personality', false),
           makeSubBlock('Tiểu sử / Ghi chú', viewerChar.bio, cf.bio !== false, icons.bio),
-          ...(viewerChar.customFields || []).filter(f => f.label && f.value).map(f => makeSubBlock(f.label, f.value, f.isCollapsed !== false))
+          renderAnchoredCustom('bio', false),
+          ...(viewerChar.customFields || []).filter(f => !f.afterKey && f.label && f.value).map(f => makeSubBlock(f.label, f.value, f.isCollapsed !== false))
         ].join('');
 
         body.innerHTML = `
@@ -3622,15 +3746,16 @@
                   ${viewerChar.name ? `<h3 class="g1-name" style="display:flex;align-items:center;gap:8px;">${icons.name ? `<img src="${escapeHtml(icons.name)}" class="field-ai-icon" style="width:28px;height:28px;"/>` : ''}${escapeHtml(viewerChar.name)}</h3>` : ''}
                 </div>
               </div>
-              ${rowHtml('gender', 'Giới tính', viewerChar.gender)}
-              ${rowHtml('role', 'Nghề nghiệp', viewerChar.role)}
-              ${rowHtml('age', 'Tuổi', viewerChar.age)}
-              ${rowHtml('nickname', 'Biệt danh', viewerChar.nickname)}
-              ${rowHtml('birthday', 'Ngày sinh', viewerChar.birthday)}
-              ${rowHtml('location', 'Nơi ở', viewerChar.location)}
-              ${rowHtml('height', 'Chiều cao / Cân nặng', viewerChar.height)}
-              ${rowHtml('likes', 'Sở thích', viewerChar.likes)}
-              ${rowHtml('dislikes', 'Ghét', viewerChar.dislikes)}
+              ${renderAnchoredCustom('name')}
+              ${rowHtml('gender', 'Giới tính', viewerChar.gender)}${renderAnchoredCustom('gender')}
+              ${rowHtml('role', 'Nghề nghiệp', viewerChar.role)}${renderAnchoredCustom('role')}
+              ${rowHtml('age', 'Tuổi', viewerChar.age)}${renderAnchoredCustom('age')}
+              ${rowHtml('nickname', 'Biệt danh', viewerChar.nickname)}${renderAnchoredCustom('nickname')}
+              ${rowHtml('birthday', 'Ngày sinh', viewerChar.birthday)}${renderAnchoredCustom('birthday')}
+              ${rowHtml('location', 'Nơi ở', viewerChar.location)}${renderAnchoredCustom('location')}
+              ${rowHtml('height', 'Chiều cao / Cân nặng', viewerChar.height)}${renderAnchoredCustom('height')}
+              ${rowHtml('likes', 'Sở thích', viewerChar.likes)}${renderAnchoredCustom('likes')}
+              ${rowHtml('dislikes', 'Ghét', viewerChar.dislikes)}${renderAnchoredCustom('dislikes')}
               ${subBlocks}
             </div>
           </div>`;
