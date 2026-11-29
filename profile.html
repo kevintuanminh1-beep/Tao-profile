@@ -1282,56 +1282,56 @@
               <div class="label-row"><span class="label-left"><img id="ico_name" class="field-ai-icon hidden"/><label class="field-label">Tên nhân vật *</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('name')" title="Tạo icon AI">+</button></div>
               <input id="f_name" class="cute-input" />
             </div>
-            <div class="field-group">
-              <div class="label-row"><span class="label-left"><img id="ico_nickname" class="field-ai-icon hidden"/><label class="field-label">Biệt danh</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('nickname')">+</button></div>
+            <div class="field-group" id="fg_nickname">
+              <div class="label-row"><span class="label-left"><img id="ico_nickname" class="field-ai-icon hidden"/><label class="field-label">Biệt danh</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('nickname')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('nickname')" title="Xóa mục này">✕</button></span></div>
               <input id="f_nickname" class="cute-input" />
             </div>
-            <div class="field-group">
-              <div class="label-row"><span class="label-left"><img id="ico_age" class="field-ai-icon hidden"/><label class="field-label">Tuổi</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('age')">+</button></div>
+            <div class="field-group" id="fg_age">
+              <div class="label-row"><span class="label-left"><img id="ico_age" class="field-ai-icon hidden"/><label class="field-label">Tuổi</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('age')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('age')" title="Xóa mục này">✕</button></span></div>
               <input id="f_age" class="cute-input" />
             </div>
-            <div class="field-group">
-              <div class="label-row"><span class="label-left"><img id="ico_gender" class="field-ai-icon hidden"/><label class="field-label">Giới tính</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('gender')">+</button></div>
+            <div class="field-group" id="fg_gender">
+              <div class="label-row"><span class="label-left"><img id="ico_gender" class="field-ai-icon hidden"/><label class="field-label">Giới tính</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('gender')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('gender')" title="Xóa mục này">✕</button></span></div>
               <input id="f_gender" class="cute-input" />
             </div>
-            <div class="field-group">
-              <div class="label-row"><span class="label-left"><img id="ico_birthday" class="field-ai-icon hidden"/><label class="field-label">Ngày sinh</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('birthday')">+</button></div>
+            <div class="field-group" id="fg_birthday">
+              <div class="label-row"><span class="label-left"><img id="ico_birthday" class="field-ai-icon hidden"/><label class="field-label">Ngày sinh</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('birthday')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('birthday')" title="Xóa mục này">✕</button></span></div>
               <input id="f_birthday" class="cute-input" />
             </div>
-            <div class="field-group">
-              <div class="label-row"><span class="label-left"><img id="ico_height" class="field-ai-icon hidden"/><label class="field-label">Chiều cao / Cân nặng</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('height')">+</button></div>
+            <div class="field-group" id="fg_height">
+              <div class="label-row"><span class="label-left"><img id="ico_height" class="field-ai-icon hidden"/><label class="field-label">Chiều cao / Cân nặng</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('height')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('height')" title="Xóa mục này">✕</button></span></div>
               <input id="f_height" class="cute-input" />
             </div>
           </div>
         </div>
 
         <div class="form-grid">
-          <div class="field-group">
-            <div class="label-row"><span class="label-left"><img id="ico_location" class="field-ai-icon hidden"/><label class="field-label">Nơi ở / Xuất thân</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('location')">+</button></div>
+          <div class="field-group" id="fg_location">
+            <div class="label-row"><span class="label-left"><img id="ico_location" class="field-ai-icon hidden"/><label class="field-label">Nơi ở / Xuất thân</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('location')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('location')" title="Xóa mục này">✕</button></span></div>
             <input id="f_location" class="cute-input" />
           </div>
-          <div class="field-group">
-            <div class="label-row"><span class="label-left"><img id="ico_role" class="field-ai-icon hidden"/><label class="field-label">Nghề nghiệp / Vai trò</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('role')">+</button></div>
+          <div class="field-group" id="fg_role">
+            <div class="label-row"><span class="label-left"><img id="ico_role" class="field-ai-icon hidden"/><label class="field-label">Nghề nghiệp / Vai trò</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('role')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('role')" title="Xóa mục này">✕</button></span></div>
             <input id="f_role" class="cute-input" />
           </div>
-          <div class="field-group">
-            <div class="label-row"><span class="label-left"><img id="ico_likes" class="field-ai-icon hidden"/><label class="field-label">Sở thích</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('likes')">+</button></div>
+          <div class="field-group" id="fg_likes">
+            <div class="label-row"><span class="label-left"><img id="ico_likes" class="field-ai-icon hidden"/><label class="field-label">Sở thích</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('likes')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('likes')" title="Xóa mục này">✕</button></span></div>
             <input id="f_likes" class="cute-input" />
           </div>
-          <div class="field-group">
-            <div class="label-row"><span class="label-left"><img id="ico_dislikes" class="field-ai-icon hidden"/><label class="field-label">Ghét</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('dislikes')">+</button></div>
+          <div class="field-group" id="fg_dislikes">
+            <div class="label-row"><span class="label-left"><img id="ico_dislikes" class="field-ai-icon hidden"/><label class="field-label">Ghét</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('dislikes')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('dislikes')" title="Xóa mục này">✕</button></span></div>
             <input id="f_dislikes" class="cute-input" />
           </div>
-          <div class="field-group full">
-            <div class="label-row"><span class="label-left"><img id="ico_personality" class="field-ai-icon hidden"/><label class="field-label">Tính cách</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('personality')">+</button></div>
+          <div class="field-group full" id="fg_personality">
+            <div class="label-row"><span class="label-left"><img id="ico_personality" class="field-ai-icon hidden"/><label class="field-label">Tính cách</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('personality')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('personality')" title="Xóa mục này">✕</button></span></div>
             <textarea id="f_personality" class="cute-textarea"></textarea>
             <div class="mini-switch-wrap" onclick="toggleFieldSwitch('personality')">
               <div id="sw_personality" class="mini-switch on"></div>
               <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
             </div>
           </div>
-          <div class="field-group full">
-            <div class="label-row"><span class="label-left"><img id="ico_bio" class="field-ai-icon hidden"/><label class="field-label">Tiểu sử / Ghi chú</label></span><button type="button" class="ai-plus-btn" onclick="openAiIconModal('bio')">+</button></div>
+          <div class="field-group full" id="fg_bio">
+            <div class="label-row"><span class="label-left"><img id="ico_bio" class="field-ai-icon hidden"/><label class="field-label">Tiểu sử / Ghi chú</label></span><span style="display:inline-flex; gap:4px;"><button type="button" class="ai-plus-btn" onclick="openAiIconModal('bio')" title="Thêm icon">+</button><button type="button" class="ai-plus-btn" onclick="deleteStdField('bio')" title="Xóa mục này">✕</button></span></div>
             <textarea id="f_bio" class="cute-textarea"></textarea>
             <div class="mini-switch-wrap" onclick="toggleFieldSwitch('bio')">
               <div id="sw_bio" class="mini-switch on"></div>
@@ -1343,7 +1343,10 @@
         <div style="margin-top: 16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <strong style="font-size:0.95rem;">Các mục thông tin tự thêm</strong>
-            <button type="button" class="cute-btn primary sm" onclick="addCustomField()">+ Thêm mục điền</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="restoreFieldsBtn" class="cute-btn sm hidden" onclick="restoreStdFields()">↺ Khôi phục mục đã xóa</button>
+              <button type="button" class="cute-btn primary sm" onclick="addCustomField()">+ Thêm mục điền</button>
+            </div>
           </div>
           <div id="customFieldsList"></div>
         </div>
@@ -1777,6 +1780,7 @@
         name: '', nickname: '', age: '', gender: '', birthday: '', height: '',
         location: '', role: '', likes: '', dislikes: '', personality: '', bio: '',
         collapseFields: { personality: true, bio: true },
+        hiddenFields: [],
         customFields: [],
         nsfwData: { kink: '', limit: '', desc: '', extra: [] },
         musicUrl: '', musicTitle: '',
@@ -2790,6 +2794,35 @@
       });
     }
 
+    const STD_DELETABLE_KEYS = ['nickname','age','gender','birthday','height','location','role','likes','dislikes','personality','bio'];
+
+    function deleteStdField(key) {
+      if (!currentChar.hiddenFields) currentChar.hiddenFields = [];
+      if (!currentChar.hiddenFields.includes(key)) currentChar.hiddenFields.push(key);
+      currentChar[key] = '';
+      const inp = document.getElementById('f_' + key);
+      if (inp) inp.value = '';
+      applyHiddenFields();
+    }
+
+    function restoreStdFields() {
+      currentChar.hiddenFields = [];
+      applyHiddenFields();
+    }
+
+    function applyHiddenFields() {
+      const hidden = currentChar.hiddenFields || [];
+      STD_DELETABLE_KEYS.forEach(k => {
+        const fg = document.getElementById('fg_' + k);
+        if (fg) fg.classList.toggle('hidden', hidden.includes(k));
+      });
+      const rBtn = document.getElementById('restoreFieldsBtn');
+      if (rBtn) {
+        rBtn.classList.toggle('hidden', hidden.length === 0);
+        rBtn.textContent = `↺ Khôi phục mục đã xóa (${hidden.length})`;
+      }
+    }
+
     function collectFormToChar() {
       currentChar.name = document.getElementById('f_name').value.trim();
       currentChar.nickname = document.getElementById('f_nickname').value.trim();
@@ -2803,6 +2836,7 @@
       currentChar.dislikes = document.getElementById('f_dislikes').value.trim();
       currentChar.personality = document.getElementById('f_personality').value.trim();
       currentChar.bio = document.getElementById('f_bio').value.trim();
+      (currentChar.hiddenFields || []).forEach(k => { currentChar[k] = ''; });
       currentChar.musicUrl = document.getElementById('f_musicUrl').value.trim();
       currentChar.musicTitle = document.getElementById('f_musicTitle').value.trim();
       currentChar.fontFamily = document.getElementById('f_fontFamily').value;
@@ -3003,6 +3037,7 @@
       document.getElementById('f_bgImage').value = currentChar.bgImage || '';
       applyAppearanceLive(currentChar);
       renderTextColorPicker('creatorTextColorGrid', currentChar, false);
+      applyHiddenFields();
       renderFieldSwitches();
       renderAvatarPreview();
       renderFieldIcons();
@@ -3222,38 +3257,257 @@
       document.getElementById('g1BtnPers').classList.toggle('active', tab === 'pers');
     }
 
+    const INLINE_INFO_FIELDS = [
+      { key: 'nickname', label: 'Biệt danh' },
+      { key: 'age', label: 'Tuổi' },
+      { key: 'gender', label: 'Giới tính' },
+      { key: 'birthday', label: 'Ngày sinh' },
+      { key: 'height', label: 'Chiều cao / Cân nặng' },
+      { key: 'location', label: 'Nơi ở / Xuất thân' },
+      { key: 'role', label: 'Nghề nghiệp / Vai trò' },
+      { key: 'likes', label: 'Sở thích' },
+      { key: 'dislikes', label: 'Ghét' }
+    ];
+
+    async function inlineUploadOnly(input, secIdx, type, targetIdx = 0) {
+      const file = input.files[0];
+      if (!file) return;
+      const url = await uploadAsset(file, type === 'avatar' ? 'avatars' : 'banners', true);
+      if (url) {
+        if (type === 'avatar') viewerChar.avatar = url;
+        else if (type === 'section') {
+          const s = viewerChar.sections[secIdx];
+          s.thumb = url;
+          if (s.key !== 'info') s.banner = url;
+        } else if (type === 'npc_avatar') viewerChar.npcs[targetIdx].avatar = url;
+        else if (type === 'npc_banner') viewerChar.npcs[targetIdx].banner = url;
+        openInlineEditor(secIdx);
+      }
+      input.value = '';
+    }
+
+    function inlineDeleteStdField(secIdx, key) {
+      if (!viewerChar.hiddenFields) viewerChar.hiddenFields = [];
+      if (!viewerChar.hiddenFields.includes(key)) viewerChar.hiddenFields.push(key);
+      viewerChar[key] = '';
+      openInlineEditor(secIdx);
+    }
+
+    function inlineRestoreStdFields(secIdx) {
+      viewerChar.hiddenFields = [];
+      openInlineEditor(secIdx);
+    }
+
+    function inlineAddCustomField(secIdx) {
+      if (!viewerChar.customFields) viewerChar.customFields = [];
+      viewerChar.customFields.push({ label: '', value: '', isCollapsed: true });
+      openInlineEditor(secIdx);
+    }
+
+    function inlineAddSecSub(secIdx) {
+      if (!viewerChar.sections[secIdx].subItems) viewerChar.sections[secIdx].subItems = [];
+      viewerChar.sections[secIdx].subItems.push({ label: '', value: '', icon: '', isCollapsed: true });
+      openInlineEditor(secIdx);
+    }
+
+    function inlineAddNpc(secIdx) {
+      if (!viewerChar.npcs) viewerChar.npcs = [];
+      viewerChar.npcs.push({ id: 'npc_' + Date.now(), avatar: '', banner: '', name: '', relation: '', subItems: [] });
+      openInlineEditor(secIdx);
+    }
+
+    function inlineAddNpcSub(secIdx, nIdx) {
+      if (!viewerChar.npcs[nIdx].subItems) viewerChar.npcs[nIdx].subItems = [];
+      viewerChar.npcs[nIdx].subItems.push({ label: '', value: '', icon: '', isCollapsed: true });
+      openInlineEditor(secIdx);
+    }
+
     function openInlineEditor(secIdx) {
       const sec = viewerChar.sections[secIdx];
       const body = document.getElementById('vModalBody');
+      const secImg = sec.key === 'info' ? (sec.thumb || '') : (sec.banner || sec.thumb || '');
       let html = `
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <strong>✏️ Sửa nhanh mục "${escapeHtml(sec.title)}"</strong>
-          <label class="cute-btn sm blue" style="align-self:flex-start;">
-            📷 Đổi ảnh cute của mục này
-            <input type="file" accept="image/*" hidden onchange="inlineUploadImg(this, 'section', ${secIdx})"/>
-          </label>
-          <input class="cute-input" value="${escapeHtml(sec.title)}" placeholder="Tên mục" oninput="viewerChar.sections[${secIdx}].title = this.value"/>
-          <input class="cute-input" value="${escapeHtml(sec.caption)}" placeholder="Chú thích nhỏ bên dưới" oninput="viewerChar.sections[${secIdx}].caption = this.value"/>
+        <div style="display:flex; flex-direction:column; gap:10px; color:#2c3545;">
+          <strong style="font-size:1rem;">✏️ Sửa mục "${escapeHtml(sec.title)}"</strong>
+          <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <label class="cute-btn sm blue">
+                📷 ${sec.key === 'info' ? 'Đổi ảnh mục (Trang Chính)' : 'Đổi ảnh bìa ngang (Đồng bộ)'}
+                <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'section')"/>
+              </label>
+              ${secImg ? `<button type="button" class="cute-btn sm danger" onclick="viewerChar.sections[${secIdx}].thumb=''; viewerChar.sections[${secIdx}].banner=''; openInlineEditor(${secIdx});">Xóa ảnh</button>` : ''}
+            </div>
+            <input class="cute-input" value="${escapeHtml(sec.title)}" placeholder="Tên mục" oninput="viewerChar.sections[${secIdx}].title = this.value"/>
+            <input class="cute-input" value="${escapeHtml(sec.caption)}" placeholder="Chú thích nhỏ bên dưới" oninput="viewerChar.sections[${secIdx}].caption = this.value"/>
+          </div>
       `;
+
       if (sec.key === 'info') {
+        const hidden = viewerChar.hiddenFields || [];
+        if (!viewerChar.collapseFields) viewerChar.collapseFields = { personality: true, bio: true };
+        const cf = viewerChar.collapseFields;
+        const customFields = viewerChar.customFields || [];
+
         html += `
-          <label class="cute-btn sm primary" style="align-self:flex-start;">📷 Đổi Avatar nhân vật <input type="file" accept="image/*" hidden onchange="inlineUploadImg(this, 'avatar', 0)"/></label>
-          <input class="cute-input" value="${escapeHtml(viewerChar.name)}" placeholder="Tên" oninput="viewerChar.name = this.value"/>
-          <input class="cute-input" value="${escapeHtml(viewerChar.age)}" placeholder="Tuổi" oninput="viewerChar.age = this.value"/>
-          <input class="cute-input" value="${escapeHtml(viewerChar.gender)}" placeholder="Giới tính" oninput="viewerChar.gender = this.value"/>
-          <input class="cute-input" value="${escapeHtml(viewerChar.height)}" placeholder="Chiều cao / Cân nặng" oninput="viewerChar.height = this.value"/>
-          <input class="cute-input" value="${escapeHtml(viewerChar.location)}" placeholder="Nơi ở" oninput="viewerChar.location = this.value"/>
-          <input class="cute-input" value="${escapeHtml(viewerChar.likes)}" placeholder="Sở thích" oninput="viewerChar.likes = this.value"/>
-          <textarea class="cute-textarea" placeholder="Tính cách" oninput="viewerChar.personality = this.value">${escapeHtml(viewerChar.personality)}</textarea>
-          <textarea class="cute-textarea" placeholder="Tiểu sử" oninput="viewerChar.bio = this.value">${escapeHtml(viewerChar.bio)}</textarea>
+          <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="cute-btn sm primary">📷 Đổi Avatar nhân vật <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'avatar')"/></label>
+              <input class="cute-input" style="flex:1; min-width:140px;" value="${escapeHtml(viewerChar.avatar || '')}" placeholder="Hoặc dán link Avatar..." oninput="viewerChar.avatar = this.value.trim()"/>
+            </div>
+            <div>
+              <label class="field-label">Tên nhân vật *</label>
+              <input class="cute-input" value="${escapeHtml(viewerChar.name)}" oninput="viewerChar.name = this.value"/>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
+              ${INLINE_INFO_FIELDS.filter(f => !hidden.includes(f.key)).map(f => `
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                    <label class="field-label">${f.label}</label>
+                    <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, '${f.key}')" title="Xóa mục này">✕</button>
+                  </div>
+                  <input class="cute-input" value="${escapeHtml(viewerChar[f.key] || '')}" oninput="viewerChar['${f.key}'] = this.value"/>
+                </div>`).join('')}
+            </div>
+
+            ${!hidden.includes('personality') ? `
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                  <label class="field-label">Tính cách</label>
+                  <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, 'personality')" title="Xóa mục này">✕</button>
+                </div>
+                <textarea class="cute-textarea" oninput="viewerChar.personality = this.value">${escapeHtml(viewerChar.personality || '')}</textarea>
+                <div class="mini-switch-wrap" onclick="viewerChar.collapseFields.personality = !${cf.personality !== false}; openInlineEditor(${secIdx});">
+                  <div class="mini-switch ${cf.personality !== false ? 'on' : ''}"></div>
+                  <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                </div>
+              </div>` : ''}
+
+            ${!hidden.includes('bio') ? `
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                  <label class="field-label">Tiểu sử / Ghi chú</label>
+                  <button type="button" class="ai-plus-btn" onclick="inlineDeleteStdField(${secIdx}, 'bio')" title="Xóa mục này">✕</button>
+                </div>
+                <textarea class="cute-textarea" oninput="viewerChar.bio = this.value">${escapeHtml(viewerChar.bio || '')}</textarea>
+                <div class="mini-switch-wrap" onclick="viewerChar.collapseFields.bio = !${cf.bio !== false}; openInlineEditor(${secIdx});">
+                  <div class="mini-switch ${cf.bio !== false ? 'on' : ''}"></div>
+                  <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                </div>
+              </div>` : ''}
+          </div>
+
+          <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong>Các mục thông tin tự thêm</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${hidden.length ? `<button type="button" class="cute-btn sm" onclick="inlineRestoreStdFields(${secIdx})">↺ Khôi phục mục đã xóa (${hidden.length})</button>` : ''}
+                <button type="button" class="cute-btn primary sm" onclick="inlineAddCustomField(${secIdx})">+ Thêm mục điền</button>
+              </div>
+            </div>
+            ${customFields.map((it, cIdx) => {
+              const isOn = it.isCollapsed !== false;
+              return `
+                <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
+                    <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
+                  </div>
+                  <textarea class="cute-textarea" style="min-height:54px;" placeholder="Nội dung..." oninput="viewerChar.customFields[${cIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
+                  <div class="mini-switch-wrap" style="margin:0;" onclick="viewerChar.customFields[${cIdx}].isCollapsed = !${isOn}; openInlineEditor(${secIdx});">
+                    <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                    <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
         `;
-      } else if (sec.key === 'setting' || sec.key === 'nsfw') {
-        html += `<textarea class="cute-textarea" style="min-height:140px;" oninput="viewerChar.sections[${secIdx}].content = this.value">${escapeHtml(sec.content || '')}</textarea>`;
+      } else if (sec.key === 'npcs') {
+        const npcs = viewerChar.npcs || [];
+        html += `
+          <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Danh sách NPC (${npcs.length})</strong>
+              <button type="button" class="cute-btn blue sm" onclick="inlineAddNpc(${secIdx})">+ Thêm NPC</button>
+            </div>
+            ${npcs.map((n, nIdx) => `
+              <div style="border:1.6px solid #7d869c; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px; background:#faf6ef;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong>${escapeHtml(n.name || 'NPC ' + (nIdx + 1))}</strong>
+                  <button type="button" class="cute-btn danger sm" onclick="viewerChar.npcs.splice(${nIdx},1); openInlineEditor(${secIdx});">🗑 Xóa NPC</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <input class="cute-input" placeholder="Tên NPC..." value="${escapeHtml(n.name || '')}" oninput="viewerChar.npcs[${nIdx}].name = this.value"/>
+                  <input class="cute-input" placeholder="Tag nhỏ (Em gái, Bạn thân...)" value="${escapeHtml(n.relation || '')}" oninput="viewerChar.npcs[${nIdx}].relation = this.value"/>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <label class="cute-btn sm blue">📷 Avatar NPC <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'npc_avatar', ${nIdx})"/></label>
+                  <label class="cute-btn sm primary">🖼️ Ảnh bìa NPC <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'npc_banner', ${nIdx})"/></label>
+                </div>
+                <div style="border-top:1px dashed #c7beb0; padding-top:6px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:0.84rem; font-weight:700;">Thông tin chi tiết</span>
+                    <button type="button" class="cute-btn primary sm" onclick="inlineAddNpcSub(${secIdx}, ${nIdx})">+ Thêm mục</button>
+                  </div>
+                  ${(n.subItems || []).map((it, sIdx) => {
+                    const isOn = it.isCollapsed !== false;
+                    return `
+                      <div style="background:#fff; border:1.5px dashed #8c7f70; border-radius:10px; padding:7px; margin-bottom:6px; display:flex; flex-direction:column; gap:5px;">
+                        <div style="display:flex; gap:6px;">
+                          <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.npcs[${nIdx}].subItems[${sIdx}].label = this.value"/>
+                          <button type="button" class="cute-btn danger sm" onclick="viewerChar.npcs[${nIdx}].subItems.splice(${sIdx},1); openInlineEditor(${secIdx});">Xóa</button>
+                        </div>
+                        <textarea class="cute-textarea" style="min-height:48px;" placeholder="Nội dung..." oninput="viewerChar.npcs[${nIdx}].subItems[${sIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
+                        <div class="mini-switch-wrap" style="margin:0;" onclick="viewerChar.npcs[${nIdx}].subItems[${sIdx}].isCollapsed = !${isOn}; openInlineEditor(${secIdx});">
+                          <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                          <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`).join('')}
+          </div>
+        `;
+      } else {
+        if (!sec.subItems) sec.subItems = [];
+        const extraNsfw = sec.key === 'nsfw' ? ((viewerChar.nsfwData && viewerChar.nsfwData.extra) || []) : [];
+        html += `
+          <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+            ${sec.content ? `<textarea class="cute-textarea" style="min-height:90px;" placeholder="Ghi chú chung..." oninput="viewerChar.sections[${secIdx}].content = this.value">${escapeHtml(sec.content)}</textarea>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
+              <button type="button" class="cute-btn primary sm" onclick="inlineAddSecSub(${secIdx})">+ Thêm mục</button>
+            </div>
+            ${extraNsfw.map((it, eIdx) => `
+              <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:5px;">
+                <div style="display:flex; gap:6px;">
+                  <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.nsfwData.extra[${eIdx}].label = this.value"/>
+                  <button type="button" class="cute-btn danger sm" onclick="viewerChar.nsfwData.extra.splice(${eIdx},1); openInlineEditor(${secIdx});">Xóa</button>
+                </div>
+                <textarea class="cute-textarea" style="min-height:52px;" placeholder="Nội dung..." oninput="viewerChar.nsfwData.extra[${eIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
+              </div>`).join('')}
+            ${sec.subItems.map((it, sIdx) => {
+              const isOn = it.isCollapsed !== false;
+              return `
+                <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; gap:6px;">
+                    <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.sections[${secIdx}].subItems[${sIdx}].label = this.value"/>
+                    <button type="button" class="cute-btn danger sm" onclick="viewerChar.sections[${secIdx}].subItems.splice(${sIdx},1); openInlineEditor(${secIdx});">Xóa</button>
+                  </div>
+                  <textarea class="cute-textarea" style="min-height:54px;" placeholder="Nội dung..." oninput="viewerChar.sections[${secIdx}].subItems[${sIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
+                  <div class="mini-switch-wrap" style="margin:0;" onclick="viewerChar.sections[${secIdx}].subItems[${sIdx}].isCollapsed = !${isOn}; openInlineEditor(${secIdx});">
+                    <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                    <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        `;
       }
+
       html += `
           <div style="display:flex; gap:8px; margin-top:6px;">
-            <button class="cute-btn primary" onclick="saveViewerInline().then(()=>openSectionModal(${secIdx}))">💾 Lưu thay đổi</button>
-            <button class="cute-btn" onclick="openSectionModal(${secIdx})">Hủy</button>
+            <button type="button" class="cute-btn primary" onclick="saveViewerInline()">💾 Lưu thay đổi</button>
+            <button type="button" class="cute-btn" onclick="openSectionModal(${secIdx})">Hủy</button>
           </div>
         </div>`;
       body.innerHTML = html;
