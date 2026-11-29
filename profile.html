@@ -511,6 +511,15 @@
     }
 
     .v-item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Hình ngang to rộng khi bấm vào bên trong các mục (NPCs, Bối cảnh, NSFW) */
+    #vModalBackdrop .v-banner-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 175px;
+      border-color: var(--v-border);
+      background: var(--v-sub-bg);
+    }
     .v-item-info { flex: 1; min-width: 0; }
     .v-item-title {
       font-family: 'Fredoka', sans-serif;
@@ -2430,10 +2439,13 @@
 
     function setSettingBannerDirect(url) {
       const sec = getSettingSection();
-      sec.banner = url.trim();
+      const clean = url.trim();
+      sec.banner = clean;
+      sec.thumb = clean;
       const inp = document.getElementById('f_setting_banner');
       if (inp) inp.value = sec.banner;
       renderSettingDirect();
+      renderSectionConfigs();
     }
 
     function addSettingSubItemDirect() {
@@ -2563,13 +2575,22 @@
             </div>
           </div>
 
-          <div class="${isOpen ? '' : 'hidden'}" style="width:100%; margin-top:10px; padding-top:10px; border-top:1.5px dashed #d5c5b5; display:flex; gap:12px; flex-wrap:wrap;">
-            <div style="display:flex; flex-direction:column; gap:4px; align-items:center; width:86px;">
-              <label class="thumb-upload" title="Tải ảnh mục này">
-                <input type="file" accept="image/*" hidden onchange="uploadSectionThumb(${idx}, this)" />
-                ${sec.thumb ? `<img src="${sec.thumb}" alt=""/>` : `Ảnh mục`}
+          <div class="${isOpen ? '' : 'hidden'}" style="width:100%; margin-top:10px; padding-top:10px; border-top:1.5px dashed #d5c5b5; display:flex; flex-direction:column; gap:10px;">
+            <div style="padding:10px; background:rgba(255,255,255,0.8); border:1.5px solid #d5c5b5; border-radius:14px;">
+              <label class="field-label">
+                ${sec.key === 'info'
+                  ? `🖼️ Ảnh ngang riêng của mục "${escapeHtml(sec.title)}" (chỉ hiện ở Trang Chính)`
+                  : `🖼️ Ảnh bìa ngang lớn của mục "${escapeHtml(sec.title)}" (đồng bộ Trang Chính & Trang Chi Tiết)`}
               </label>
-              <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link ảnh..." value="${sec.thumb && sec.thumb.startsWith('http') ? escapeHtml(sec.thumb) : ''}" oninput="currentChar.sections[${idx}].thumb=this.value.trim();" />
+              <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
+                <label class="cute-btn sm blue">
+                  📷 Chọn ảnh ngang
+                  <input type="file" accept="image/*" hidden onchange="uploadSectionThumb(${idx}, this)" />
+                </label>
+                <input class="cute-input" style="flex:1; min-width:150px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh ngang..." value="${escapeHtml((sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb)) || '')}" oninput="setSectionImageUrl(${idx}, this.value)" />
+                ${(sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb)) ? `<button type="button" class="cute-btn sm danger" onclick="clearSectionImage(${idx})">Xóa</button>` : ''}
+              </div>
+              ${(sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb)) ? `<img src="${escapeHtml(sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb))}" style="width:100%; aspect-ratio:16/8.5; object-fit:cover; border-radius:12px; margin-top:8px; border:1.5px solid var(--c-border);"/>` : ''}
             </div>
 
             <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
@@ -2585,18 +2606,6 @@
               </div>
 
               ${(sec.key === 'setting' || sec.key === 'nsfw') ? `
-                <div style="margin-top:6px; padding:8px; background:rgba(255,255,255,0.75); border:1.5px solid #d5c5b5; border-radius:12px;">
-                  <label class="field-label">🖼️ Ảnh bìa ngang lớn ở đầu trang "${escapeHtml(sec.title)}"</label>
-                  <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:center;">
-                    <label class="cute-btn sm blue">
-                      📷 Chọn ảnh
-                      <input type="file" accept="image/*" hidden onchange="uploadSectionBanner(${idx}, this)"/>
-                    </label>
-                    <input class="cute-input" style="flex:1; min-width:140px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa..." value="${sec.banner && sec.banner.startsWith('http') ? escapeHtml(sec.banner) : ''}" oninput="currentChar.sections[${idx}].banner=this.value.trim();"/>
-                    ${sec.banner ? `<button type="button" class="cute-btn sm danger" onclick="currentChar.sections[${idx}].banner=''; renderSectionConfigs();">Xóa</button>` : ''}
-                  </div>
-                  ${sec.banner ? `<img src="${escapeHtml(sec.banner)}" style="width:100%; max-height:110px; object-fit:cover; border-radius:10px; margin-top:6px; border:1.5px solid var(--c-border);"/>` : ''}
-                </div>
                 <div style="margin-top:6px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <strong style="font-size:0.86rem;">Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
@@ -2628,18 +2637,39 @@
       });
     }
 
+    function setSectionImageUrl(idx, val) {
+      const sec = currentChar.sections[idx];
+      if (!sec) return;
+      const clean = val.trim();
+      sec.thumb = clean;
+      if (sec.key !== 'info') sec.banner = clean;
+      if (sec.key === 'setting') renderSettingDirect();
+      renderSectionConfigs();
+    }
+
+    function clearSectionImage(idx) {
+      const sec = currentChar.sections[idx];
+      if (!sec) return;
+      sec.thumb = '';
+      sec.banner = '';
+      if (sec.key === 'setting') renderSettingDirect();
+      renderSectionConfigs();
+    }
+
     async function uploadSectionThumb(idx, input) {
       const file = input.files[0];
       if (!file) return;
-      currentChar.sections[idx].thumb = await uploadAsset(file, 'thumbs', true);
-      renderSectionConfigs();
+      const url = await uploadAsset(file, 'banners', true);
+      if (url) setSectionImageUrl(idx, url);
+      input.value = '';
     }
 
     async function uploadSectionBanner(idx, input) {
       const file = input.files[0];
       if (!file) return;
-      currentChar.sections[idx].banner = await uploadAsset(file, 'banners', true);
-      renderSectionConfigs();
+      const url = await uploadAsset(file, 'banners', true);
+      if (url) setSectionImageUrl(idx, url);
+      input.value = '';
     }
 
     function removeNpc(idx) {
@@ -3108,7 +3138,9 @@
       (char.sections || []).forEach((sec, idx) => {
         if (!hasSectionData(sec)) return;
         const displayTitle = sec.title || '';
-        const thumbSrc = sec.thumb || char.avatar;
+        const thumbSrc = (sec.key === 'info')
+          ? (sec.thumb || char.avatar)
+          : (sec.banner || sec.thumb || char.avatar);
         const div = document.createElement('div');
         div.className = 'v-menu-item';
         div.onclick = () => openSectionModal(idx);
@@ -3173,7 +3205,10 @@
       if (!file) return;
       const url = await uploadAsset(file, 'inline', true);
       if (targetType === 'avatar') viewerChar.avatar = url;
-      if (targetType === 'section') viewerChar.sections[idx].thumb = url;
+      if (targetType === 'section') {
+        viewerChar.sections[idx].thumb = url;
+        if (viewerChar.sections[idx].key !== 'info') viewerChar.sections[idx].banner = url;
+      }
       if (targetType === 'npc') viewerChar.npcs[idx].avatar = url;
       await saveViewerInline();
       if (targetType === 'npc') openNpcDetailModal(idx);
@@ -3348,8 +3383,11 @@
       } else if (sec.key === 'npcs') {
         const npcs = viewerChar.npcs || [];
         const { svg } = buildRelationshipDiagramHtml(viewerChar);
+        const bannerSrc = sec.banner || sec.thumb;
+        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
         body.innerHTML = `
           ${editBtn}
+          ${bannerHtml}
           <div style="margin-bottom:14px;">
             <button type="button" id="npcDiagramToggleBtn" class="cute-btn blue" style="width:100%;" onclick="toggleNpcDiagram()">Sơ đồ mối quan hệ (Bấm để mở)</button>
             <div id="npcDiagramBox" class="hidden" style="background:#fff; border:2px solid #7a86c2; border-radius:18px; padding:12px; margin-top:8px;">
@@ -3377,7 +3415,8 @@
           return `<div style="margin-top:8px;"><button type="button" onclick="toggleViewerSubItem(this)" class="sub-toggle-btn"><span style="display:inline-flex; align-items:center; gap:7px;">${icoHtml}${escapeHtml(it.label)}</span><span class="sub-arrow">▼</span></button><div class="hidden sub-toggle-body">${escapeHtml(it.value)}</div></div>`;
         };
         const allItemsHtml = [...(nd.extra || []), ...(sec.subItems || [])].map(renderItemBlock).join('');
-        const bannerHtml = sec.banner ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(sec.banner)}" alt=""/></div>` : '';
+        const bannerSrc = sec.banner || sec.thumb;
+        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
         body.innerHTML = editBtn + `
           <div id="nsfwGate" style="text-align:center; padding:26px 12px;">
             <p style="font-weight:700; font-size:1.05rem; margin-bottom:14px;">Nội dung này dành cho người trên 18 tuổi.<br/>Bạn xác nhận đã đủ 18 tuổi để tiếp tục xem?</p>
@@ -3407,7 +3446,8 @@
               <div class="hidden sub-toggle-body">${escapeHtml(val)}</div>
             </div>`;
         };
-        const bannerHtml = sec.banner ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(sec.banner)}" alt=""/></div>` : '';
+        const bannerSrc = sec.banner || sec.thumb;
+        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
         const subHtml = subItems.map(it => makeSetBlock(it.label, it.value, it.isCollapsed !== false, it.icon)).join('');
         const text = sec.content || '';
         body.innerHTML = editBtn + bannerHtml + (text ? `<div style="white-space:pre-line; margin-bottom:10px;">${escapeHtml(text)}</div>` : '') + subHtml;
