@@ -833,8 +833,14 @@
       align-items: center; justify-content: center; flex-shrink: 0; padding: 0;
     }
     .circle-add-btn:hover { background: #debcc0; transform: scale(1.06); }
-    .inline-cf-slot { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
-    .inline-cf-slot:empty { display: none; }
+    .inline-cf-slot { display: contents; }
+    .long-pill-btn {
+      height: 22px; padding: 0 7px; border-radius: 99px;
+      border: 1.5px solid var(--c-border); background: var(--c-white);
+      color: var(--c-border); font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 2px;
+    }
+    .long-pill-btn.active { background: #d9baa3; }
 
     /* Công tắc chế độ Chủ web / Khách xem ở đầu Trang Xem */
     .owner-switch-bar {
@@ -1373,14 +1379,12 @@
         </div>
 
         <div style="margin-top: 16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="font-size:0.95rem;">Các mục thông tin tự thêm</strong>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" id="restoreFieldsBtn" class="cute-btn sm hidden" onclick="restoreStdFields()">↺ Khôi phục mục đã xóa</button>
-              <button type="button" class="cute-btn primary sm" onclick="addCustomField()">+ Thêm mục điền</button>
-            </div>
+          <strong style="font-size:0.95rem; display:block; margin-bottom:6px;">Các mục thông tin tự thêm</strong>
+          <div id="customFieldsList" class="form-grid" style="margin-top:8px;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="cute-btn primary sm" onclick="addCustomField()">+ Thêm mục điền</button>
+            <button type="button" id="restoreFieldsBtn" class="cute-btn sm hidden" onclick="restoreStdFields()">↺ Khôi phục mục đã xóa</button>
           </div>
-          <div id="customFieldsList"></div>
         </div>
       </div>
     </section>
@@ -1485,11 +1489,9 @@
           <div id="settingBannerPreviewWrap" style="margin-top:6px;"></div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:0.92rem;">Các mục chi tiết Bối cảnh (Thế giới, Phe phái, Sự kiện...)</strong>
-          <button type="button" class="cute-btn primary sm" onclick="addSettingSubItemDirect()">+ Thêm mục</button>
-        </div>
+        <strong style="font-size:0.92rem; display:block; margin-bottom:8px;">Các mục chi tiết Bối cảnh (Thế giới, Phe phái, Sự kiện...)</strong>
         <div id="settingSubItemsList"></div>
+        <button type="button" class="cute-btn primary sm" style="margin-top:6px;" onclick="addSettingSubItemDirect()">+ Thêm mục</button>
       </div>
     </section>
 
@@ -1522,11 +1524,29 @@
       </div>
 
       <div id="npcAccBody" class="acc-body collapsed">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-          <strong>Danh sách NPC</strong>
-          <button type="button" class="cute-btn blue sm" onclick="addNpc()">+ Thêm NPC</button>
-        </div>
-        <div id="npcList"></div>
+        <!-- Các mục thông tin chi tiết do người dùng tự bấm tạo -->
+            <div style="border-top:1.5px dashed #d5cebf; padding-top:10px;">
+              <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">Các mục thông tin chi tiết của NPC này</strong>
+              ${subItems.map((it, sIdx) => {
+                const isOn = it.isCollapsed !== false;
+                return `
+                  <div style="background:#fff; border:1.6px dashed var(--c-border); border-radius:12px; padding:8px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      ${it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}
+                      <input class="cute-input" style="flex:1;" placeholder="Tên mục (VD: Mối quan hệ, Tính cách, Quá khứ...)" value="${escapeHtml(it.label)}" oninput="currentChar.npcs[${idx}].subItems[${sIdx}].label=this.value"/>
+                      <button type="button" class="circle-add-btn" onclick="currentChar.npcs[${idx}].subItems.splice(${sIdx + 1}, 0, {label:'',value:'',icon:'',isCollapsed:true}); renderNpcs();" title="Thêm ô điền mục bên dưới">+</button>
+                      <button type="button" class="ai-plus-btn" onclick="openAiIconModal('npc_sub_${idx}_${sIdx}')" title="Thêm ảnh/icon">🖼️</button>
+                      <button type="button" class="cute-btn danger sm" onclick="currentChar.npcs[${idx}].subItems.splice(${sIdx},1); renderNpcs();">Xóa</button>
+                    </div>
+                    <textarea class="cute-textarea" style="min-height:56px;" placeholder="Nội dung..." oninput="currentChar.npcs[${idx}].subItems[${sIdx}].value=this.value">${escapeHtml(it.value)}</textarea>
+                    <div class="mini-switch-wrap" style="margin:0;" onclick="currentChar.npcs[${idx}].subItems[${sIdx}].isCollapsed=!${isOn}; renderNpcs();">
+                      <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+                      <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+              <button type="button" class="cute-btn primary sm" onclick="addNpcSubItem(${idx})">+ Thêm mục</button>
+            </div>
 
         <div style="margin-top:18px; padding-top:14px; border-top:1.8px dashed var(--c-border);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -2549,15 +2569,20 @@
       });
     }
 
+    const CREATOR_DRAFT_KEY = 'creator_active_draft_v1';
+    function persistCreatorDraft() {
+      try { localStorage.setItem(CREATOR_DRAFT_KEY, JSON.stringify(currentChar)); } catch {}
+    }
+
     function addCustomField(label = '', value = '', afterKey = '') {
-      currentChar.customFields.push({ label, value, isCollapsed: true, afterKey });
+      currentChar.customFields.push({ label, value, isCollapsed: false, isLong: false, confirmed: false, afterKey });
       renderCustomFields();
     }
 
     function addCustomFieldUnder(afterKey) {
       let insertAt = -1;
       currentChar.customFields.forEach((f, i) => { if (f.afterKey === afterKey) insertAt = i; });
-      const newItem = { label: '', value: '', isCollapsed: true, afterKey };
+      const newItem = { label: '', value: '', isCollapsed: false, isLong: false, confirmed: false, afterKey };
       if (insertAt >= 0) currentChar.customFields.splice(insertAt + 1, 0, newItem);
       else currentChar.customFields.push(newItem);
       renderCustomFields();
@@ -2565,7 +2590,23 @@
 
     function addCustomFieldAfter(idx) {
       const ak = (currentChar.customFields[idx] && currentChar.customFields[idx].afterKey) || '';
-      currentChar.customFields.splice(idx + 1, 0, { label: '', value: '', isCollapsed: true, afterKey: ak });
+      currentChar.customFields.splice(idx + 1, 0, { label: '', value: '', isCollapsed: false, isLong: false, confirmed: false, afterKey: ak });
+      renderCustomFields();
+    }
+
+    function confirmCustomField(idx) {
+      const item = currentChar.customFields[idx];
+      if (!item) return;
+      if (!item.label.trim()) item.label = 'Mục mới';
+      item.confirmed = true;
+      renderCustomFields();
+    }
+
+    function toggleCustomFieldLong(idx) {
+      const item = currentChar.customFields[idx];
+      if (!item) return;
+      item.isLong = !item.isLong;
+      if (!item.isLong) item.isCollapsed = false;
       renderCustomFields();
     }
 
@@ -2579,23 +2620,48 @@
       const wrap = document.getElementById('customFieldsList');
       wrap.innerHTML = '';
       currentChar.customFields.forEach((item, idx) => {
-        const isOn = item.isCollapsed !== false;
         const slot = item.afterKey ? document.getElementById('cf_slot_' + item.afterKey) : null;
+        const isConfirmed = item.confirmed !== false;
+        const isLong = Boolean(item.isLong);
+        const isCollapsed = Boolean(item.isCollapsed);
         const div = document.createElement('div');
-        div.className = 'custom-field-item';
-        div.innerHTML = `
-          <input class="cute-input" placeholder="Tên mục" value="${escapeHtml(item.label)}" oninput="currentChar.customFields[${idx}].label = this.value" />
-          <input class="cute-input" placeholder="Nội dung..." value="${escapeHtml(item.value)}" oninput="currentChar.customFields[${idx}].value = this.value" />
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="circle-add-btn" onclick="addCustomFieldAfter(${idx})" title="Thêm ô điền mục bên dưới">+</button>
-            <div class="mini-switch-wrap" style="margin:0;" onclick="currentChar.customFields[${idx}].isCollapsed = !${isOn}; renderCustomFields();" title="Bật: Dạng mục · Tắt: Hiện thẳng">
-              <div class="mini-switch ${isOn ? 'on' : ''}"></div>
+
+        if (!isConfirmed) {
+          div.className = 'field-group full';
+          div.style.cssText = 'background:rgba(242,237,228,0.88); border:1.6px dashed var(--c-border); border-radius:14px; padding:10px;';
+          div.innerHTML = `
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input class="cute-input" style="flex:1; min-width:150px;" placeholder="Nhập tên mục mới (VD: Cung hoàng đạo)..." value="${escapeHtml(item.label)}" oninput="currentChar.customFields[${idx}].label = this.value; persistCreatorDraft();" onkeydown="if(event.key==='Enter'){event.preventDefault(); confirmCustomField(${idx});}" />
+              <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="toggleCustomFieldLong(${idx})" title="Chế độ điền dài">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
+              <button type="button" class="cute-btn primary sm" onclick="confirmCustomField(${idx})">✓ Xong</button>
+              <button type="button" class="cute-btn danger sm" onclick="removeCustomField(${idx})">Xóa</button>
             </div>
-            <button type="button" class="cute-btn danger" onclick="removeCustomField(${idx})">Xóa</button>
-          </div>
-        `;
+          `;
+        } else {
+          div.className = 'field-group' + (isLong ? ' full' : '');
+          div.innerHTML = `
+            <div class="label-row">
+              <span class="label-left"><label class="field-label">${escapeHtml(item.label || 'Mục mới')}</label></span>
+              <span style="display:inline-flex; gap:4px; align-items:center;">
+                <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="toggleCustomFieldLong(${idx})" title="Bật/tắt chế độ điền dài">${isLong ? '📏 Dài' : '📏'}</button>
+                <button type="button" class="circle-add-btn" onclick="addCustomFieldAfter(${idx})" title="Thêm ô điền mục bên dưới">+</button>
+                <button type="button" class="ai-plus-btn" onclick="currentChar.customFields[${idx}].confirmed=false; renderCustomFields();" title="Đổi tên mục">✏️</button>
+                <button type="button" class="ai-plus-btn" onclick="removeCustomField(${idx})" title="Xóa mục này">✕</button>
+              </span>
+            </div>
+            ${isLong
+              ? `<textarea class="cute-textarea" oninput="currentChar.customFields[${idx}].value = this.value; persistCreatorDraft();">${escapeHtml(item.value)}</textarea>
+                 <div class="mini-switch-wrap" onclick="currentChar.customFields[${idx}].isCollapsed = !${isCollapsed}; renderCustomFields();">
+                   <div class="mini-switch ${isCollapsed ? 'on' : ''}"></div>
+                   <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                 </div>`
+              : `<input class="cute-input" value="${escapeHtml(item.value)}" oninput="currentChar.customFields[${idx}].value = this.value; persistCreatorDraft();" />`
+            }
+          `;
+        }
         (slot || wrap).appendChild(div);
       });
+      persistCreatorDraft();
     }
 
     function moveSection(idx, dir) {
@@ -3011,8 +3077,7 @@
       document.querySelectorAll('#creatorView .acc-header').forEach(h => h.classList.remove('open'));
       document.querySelectorAll('#creatorView .acc-body, .npc-acc-body').forEach(b => b.classList.add('collapsed'));
       await renderSavedCharList();
-      if (currentChar.fontFamily) localStorage.setItem('global_char_font', currentChar.fontFamily);
-      if (currentChar.fontFamily) localStorage.setItem('global_char_font', currentChar.fontFamily);
+      persistCreatorDraft();
       if (currentChar.fontFamily) localStorage.setItem('global_char_font', currentChar.fontFamily);
       if (!silent) alert('Đã lưu "' + currentChar.name + '" lên Database thành công!');
       return true;
@@ -3023,6 +3088,7 @@
       const found = list.find(c => c.id === id);
       if (!found) return;
       currentChar = JSON.parse(JSON.stringify(found));
+      persistCreatorDraft();
       populateFormFromChar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3113,6 +3179,7 @@
 
     function resetForm() {
       currentChar = createEmptyChar();
+      localStorage.removeItem(CREATOR_DRAFT_KEY);
       populateFormFromChar();
     }
 
@@ -3363,7 +3430,7 @@
       if (!viewerChar.customFields) viewerChar.customFields = [];
       let insertAt = -1;
       if (afterKey) viewerChar.customFields.forEach((f, i) => { if (f.afterKey === afterKey) insertAt = i; });
-      const item = { label: '', value: '', isCollapsed: true, afterKey };
+      const item = { label: '', value: '', isCollapsed: false, isLong: false, confirmed: false, afterKey };
       if (insertAt >= 0) viewerChar.customFields.splice(insertAt + 1, 0, item);
       else viewerChar.customFields.push(item);
       openInlineEditor(secIdx);
@@ -3371,7 +3438,23 @@
 
     function inlineAddCustomFieldAfter(secIdx, cIdx) {
       const ak = (viewerChar.customFields[cIdx] && viewerChar.customFields[cIdx].afterKey) || '';
-      viewerChar.customFields.splice(cIdx + 1, 0, { label: '', value: '', isCollapsed: true, afterKey: ak });
+      viewerChar.customFields.splice(cIdx + 1, 0, { label: '', value: '', isCollapsed: false, isLong: false, confirmed: false, afterKey: ak });
+      openInlineEditor(secIdx);
+    }
+
+    function inlineConfirmCustomField(secIdx, cIdx) {
+      const it = viewerChar.customFields[cIdx];
+      if (!it) return;
+      if (!it.label.trim()) it.label = 'Mục mới';
+      it.confirmed = true;
+      openInlineEditor(secIdx);
+    }
+
+    function inlineToggleCustomLong(secIdx, cIdx) {
+      const it = viewerChar.customFields[cIdx];
+      if (!it) return;
+      it.isLong = !it.isLong;
+      if (!it.isLong) it.isCollapsed = false;
       openInlineEditor(secIdx);
     }
 
@@ -3419,25 +3502,44 @@
         const cf = viewerChar.collapseFields;
         const customFields = viewerChar.customFields || [];
 
+        const renderInlineCustomBox = (it, cIdx) => {
+          const isConfirmed = it.confirmed !== false;
+          const isLong = Boolean(it.isLong);
+          const isCollapsed = Boolean(it.isCollapsed);
+          if (!isConfirmed) {
+            return `
+              <div style="grid-column:1/-1; border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#faf6ef;">
+                <input class="cute-input" style="flex:1; min-width:140px;" placeholder="Nhập tên mục mới..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
+                <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="inlineToggleCustomLong(${secIdx}, ${cIdx})">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
+                <button type="button" class="cute-btn primary sm" onclick="inlineConfirmCustomField(${secIdx}, ${cIdx})">✓ Xong</button>
+                <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
+              </div>`;
+          }
+          return `
+            <div style="${isLong ? 'grid-column:1/-1;' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                <label class="field-label">${escapeHtml(it.label || 'Mục mới')}</label>
+                <span style="display:inline-flex; gap:4px; align-items:center;">
+                  <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="inlineToggleCustomLong(${secIdx}, ${cIdx})" title="Bật/tắt chế độ điền dài">${isLong ? '📏 Dài' : '📏'}</button>
+                  <button type="button" class="circle-add-btn" onclick="inlineAddCustomFieldAfter(${secIdx}, ${cIdx})" title="Thêm ô điền mục bên dưới">+</button>
+                  <button type="button" class="ai-plus-btn" onclick="viewerChar.customFields[${cIdx}].confirmed=false; openInlineEditor(${secIdx});" title="Đổi tên mục">✏️</button>
+                  <button type="button" class="ai-plus-btn" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});" title="Xóa mục này">✕</button>
+                </span>
+              </div>
+              ${isLong
+                ? `<textarea class="cute-textarea" oninput="viewerChar.customFields[${cIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
+                   <div class="mini-switch-wrap" onclick="viewerChar.customFields[${cIdx}].isCollapsed = !${isCollapsed}; openInlineEditor(${secIdx});">
+                     <div class="mini-switch ${isCollapsed ? 'on' : ''}"></div>
+                     <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
+                   </div>`
+                : `<input class="cute-input" value="${escapeHtml(it.value)}" oninput="viewerChar.customFields[${cIdx}].value = this.value"/>`}
+            </div>`;
+        };
+
         const renderInlineAnchored = (key) => customFields
           .map((it, cIdx) => ({ it, cIdx }))
           .filter(x => x.it.afterKey === key)
-          .map(({ it, cIdx }) => {
-            const isOn = it.isCollapsed !== false;
-            return `
-              <div style="grid-column:1/-1; border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px; background:#faf6ef;">
-                <div style="display:flex; gap:6px; align-items:center;">
-                  <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
-                  <button type="button" class="circle-add-btn" onclick="inlineAddCustomFieldAfter(${secIdx}, ${cIdx})" title="Thêm ô điền mục bên dưới">+</button>
-                  <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
-                </div>
-                <textarea class="cute-textarea" style="min-height:50px;" placeholder="Nội dung..." oninput="viewerChar.customFields[${cIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
-                <div class="mini-switch-wrap" style="margin:0;" onclick="viewerChar.customFields[${cIdx}].isCollapsed = !${isOn}; openInlineEditor(${secIdx});">
-                  <div class="mini-switch ${isOn ? 'on' : ''}"></div>
-                  <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
-                </div>
-              </div>`;
-          }).join('');
+          .map(({ it, cIdx }) => renderInlineCustomBox(it, cIdx)).join('');
 
         html += `
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
@@ -3504,40 +3606,21 @@
           </div>
 
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <strong>Các mục thông tin tự thêm</strong>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${hidden.length ? `<button type="button" class="cute-btn sm" onclick="inlineRestoreStdFields(${secIdx})">↺ Khôi phục mục đã xóa (${hidden.length})</button>` : ''}
-                <button type="button" class="cute-btn primary sm" onclick="inlineAddCustomField(${secIdx})">+ Thêm mục điền</button>
-              </div>
+            <strong>Các mục thông tin tự thêm</strong>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
+              ${customFields.map((it, cIdx) => it.afterKey ? '' : renderInlineCustomBox(it, cIdx)).join('')}
             </div>
-            ${customFields.map((it, cIdx) => {
-              if (it.afterKey) return '';
-              const isOn = it.isCollapsed !== false;
-              return `
-                <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px;">
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
-                    <button type="button" class="circle-add-btn" onclick="inlineAddCustomFieldAfter(${secIdx}, ${cIdx})" title="Thêm ô điền mục bên dưới">+</button>
-                    <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
-                  </div>
-                  <textarea class="cute-textarea" style="min-height:54px;" placeholder="Nội dung..." oninput="viewerChar.customFields[${cIdx}].value = this.value">${escapeHtml(it.value)}</textarea>
-                  <div class="mini-switch-wrap" style="margin:0;" onclick="viewerChar.customFields[${cIdx}].isCollapsed = !${isOn}; openInlineEditor(${secIdx});">
-                    <div class="mini-switch ${isOn ? 'on' : ''}"></div>
-                    <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
-                  </div>
-                </div>`;
-            }).join('')}
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <button type="button" class="cute-btn primary sm" onclick="inlineAddCustomField(${secIdx})">+ Thêm mục điền</button>
+              ${hidden.length ? `<button type="button" class="cute-btn sm" onclick="inlineRestoreStdFields(${secIdx})">↺ Khôi phục mục đã xóa (${hidden.length})</button>` : ''}
+            </div>
           </div>
         `;
       } else if (sec.key === 'npcs') {
         const npcs = viewerChar.npcs || [];
         html += `
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>Danh sách NPC (${npcs.length})</strong>
-              <button type="button" class="cute-btn blue sm" onclick="inlineAddNpc(${secIdx})">+ Thêm NPC</button>
-            </div>
+            <strong>Danh sách NPC (${npcs.length})</strong>
             ${npcs.map((n, nIdx) => `
               <div style="border:1.6px solid #7d869c; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px; background:#faf6ef;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -3553,10 +3636,7 @@
                   <label class="cute-btn sm primary">🖼️ Ảnh bìa NPC <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'npc_banner', ${nIdx})"/></label>
                 </div>
                 <div style="border-top:1px dashed #c7beb0; padding-top:6px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <span style="font-size:0.84rem; font-weight:700;">Thông tin chi tiết</span>
-                    <button type="button" class="cute-btn primary sm" onclick="inlineAddNpcSub(${secIdx}, ${nIdx})">+ Thêm mục</button>
-                  </div>
+                  <span style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:6px;">Thông tin chi tiết</span>
                   ${(n.subItems || []).map((it, sIdx) => {
                     const isOn = it.isCollapsed !== false;
                     return `
@@ -3573,8 +3653,10 @@
                         </div>
                       </div>`;
                   }).join('')}
+                  <button type="button" class="cute-btn primary sm" onclick="inlineAddNpcSub(${secIdx}, ${nIdx})">+ Thêm mục</button>
                 </div>
               </div>`).join('')}
+            <button type="button" class="cute-btn blue sm" style="align-self:flex-start;" onclick="inlineAddNpc(${secIdx})">+ Thêm NPC</button>
           </div>
         `;
       } else {
@@ -3583,10 +3665,7 @@
         html += `
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
             ${sec.content ? `<textarea class="cute-textarea" style="min-height:90px;" placeholder="Ghi chú chung..." oninput="viewerChar.sections[${secIdx}].content = this.value">${escapeHtml(sec.content)}</textarea>` : ''}
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
-              <button type="button" class="cute-btn primary sm" onclick="inlineAddSecSub(${secIdx})">+ Thêm mục</button>
-            </div>
+            <strong>Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
             ${extraNsfw.map((it, eIdx) => `
               <div style="border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:5px;">
                 <div style="display:flex; gap:6px;">
@@ -3611,6 +3690,7 @@
                   </div>
                 </div>`;
             }).join('')}
+            <button type="button" class="cute-btn primary sm" style="align-self:flex-start;" onclick="inlineAddSecSub(${secIdx})">+ Thêm mục</button>
           </div>
         `;
       }
@@ -3716,23 +3796,37 @@
               <div class="hidden sub-toggle-body">${escapeHtml(val)}</div>
             </div>`;
         };
-        const renderAnchoredCustom = (afterKey, asRowIfOpen = true) => {
-          return (viewerChar.customFields || [])
-            .filter(f => f.afterKey === afterKey && (f.label || f.value))
-            .map(f => {
-              if (f.isCollapsed === false && asRowIfOpen) {
-                return `<div class="g1-row"><div class="g1-label">${escapeHtml(f.label)}</div><div class="g1-val" style="white-space:pre-line;">${escapeHtml(f.value)}</div></div>`;
-              }
-              return makeSubBlock(f.label, f.value, f.isCollapsed !== false);
-            }).join('');
+        const renderCustomItemView = (f) => {
+          if (f.isLong) {
+            return makeSubBlock(f.label, f.value, f.isCollapsed === true);
+          }
+          if (f.isCollapsed === true) {
+            return makeSubBlock(f.label, f.value, true);
+          }
+          return `<div class="g1-row"><div class="g1-label">${escapeHtml(f.label)}</div><div class="g1-val" style="white-space:pre-line;">${escapeHtml(f.value)}</div></div>`;
         };
 
+        const renderAnchoredCustom = (afterKey) => {
+          return (viewerChar.customFields || [])
+            .filter(f => f.afterKey === afterKey && (f.label || f.value))
+            .map(renderCustomItemView).join('');
+        };
+
+        const bottomShortCustom = (viewerChar.customFields || [])
+          .filter(f => !f.afterKey && !f.isLong && f.isCollapsed !== true && (f.label || f.value))
+          .map(renderCustomItemView).join('');
+
+        const bottomLongCustom = (viewerChar.customFields || [])
+          .filter(f => !f.afterKey && (f.isLong || f.isCollapsed === true) && (f.label || f.value))
+          .map(renderCustomItemView).join('');
+
         const subBlocks = [
+          bottomShortCustom,
           makeSubBlock('Tính cách', viewerChar.personality, cf.personality !== false, icons.personality),
-          renderAnchoredCustom('personality', false),
+          renderAnchoredCustom('personality'),
           makeSubBlock('Tiểu sử / Ghi chú', viewerChar.bio, cf.bio !== false, icons.bio),
-          renderAnchoredCustom('bio', false),
-          ...(viewerChar.customFields || []).filter(f => !f.afterKey && f.label && f.value).map(f => makeSubBlock(f.label, f.value, f.isCollapsed !== false))
+          renderAnchoredCustom('bio'),
+          bottomLongCustom
         ].join('');
 
         body.innerHTML = `
@@ -4008,7 +4102,21 @@
         badge.textContent = '🟡 Chưa điền mã Supabase';
       }
 
+      const savedDraft = localStorage.getItem(CREATOR_DRAFT_KEY);
+      if (savedDraft) {
+        try {
+          const parsed = JSON.parse(savedDraft);
+          if (parsed && parsed.id) currentChar = parsed;
+        } catch {}
+      }
       populateFormFromChar();
+      const creatorEl = document.getElementById('creatorView');
+      if (creatorEl && !creatorEl.dataset.draftBound) {
+        creatorEl.dataset.draftBound = '1';
+        const syncDraft = () => { collectFormToChar(); persistCreatorDraft(); };
+        creatorEl.addEventListener('input', syncDraft);
+        creatorEl.addEventListener('change', syncDraft);
+      }
       await renderSavedCharList();
     })();
   </script>
