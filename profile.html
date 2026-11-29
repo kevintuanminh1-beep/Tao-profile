@@ -41,7 +41,7 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body, body * {
+    html, body, *, input, textarea, select, button, h1, h2, h3, h4, p, span, div {
       font-family: var(--char-font, 'Quicksand', sans-serif) !important;
     }
 
@@ -675,17 +675,7 @@
       left: 50%;
       transform: translateX(-50%);
     }
-    .g1-stamp {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      width: 58px;
-      height: 58px;
-      border: 2px dashed #eadec6;
-      border-radius: 50%;
-      opacity: 0.65;
-      pointer-events: none;
-    }
+    .g1-stamp { display: none !important; }
     .g1-top { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
     .g1-avatar {
       width: 82px;
@@ -1850,14 +1840,26 @@
     }
 
     const VIEWER_THEMES = {
-      default:  { name: 'Mặc định',       vBg: '#2a3343', vCard: '#f1ebe1', vSh: '#7a86c2', vBr: '#434d63', vIn: '#e9e3d5', vSub: '#e2dbcc' },
-      sakura:   { name: 'Sữa Dâu',        vBg: '#523244', vCard: '#f9eef2', vSh: '#d482a4', vBr: '#5e3548', vIn: '#f2e0e7', vSub: '#ebd4dd' },
-      lavender: { name: 'Oải Hương',      vBg: '#322b4a', vCard: '#f2effa', vSh: '#9482cf', vBr: '#483d6b', vIn: '#e6e1f2', vSub: '#dcd5eb' },
-      matcha:   { name: 'Matcha Trầm',    vBg: '#2b382c', vCard: '#eef2e8', vSh: '#7a9c67', vBr: '#3e5232', vIn: '#e3e8da', vSub: '#d7ded0' },
-      ocean:    { name: 'Biển Đêm',       vBg: '#1e3542', vCard: '#ebf3f7', vSh: '#5c9bb8', vBr: '#2c4f61', vIn: '#dfeaf0', vSub: '#d2e0e8' },
-      milktea:  { name: 'Trà Sữa Ấm',     vBg: '#3b2b20', vCard: '#f5efe6', vSh: '#b08460', vBr: '#573d2b', vIn: '#ebe1d3', vSub: '#e0d3c2' },
-      velvet:   { name: 'Rượu Vang',      vBg: '#331820', vCard: '#f5ebee', vSh: '#a35669', vBr: '#4f222c', vIn: '#ebd9de', vSub: '#e0cbd1' },
-      sage:     { name: 'Khói Xám',       vBg: '#2c3230', vCard: '#eff2f0', vSh: '#7c8c84', vBr: '#3d4542', vIn: '#e2e6e3', vSub: '#d6dbd7' }
+      default:     { name: 'Đêm Sao (Gốc)',   vBg: '#2a3343', vCard: '#f1ebe1', vSh: '#7a86c2', vBr: '#434d63', vIn: '#e9e3d5', vSub: '#e2dbcc' },
+      sakura:      { name: 'Sữa Dâu',         vBg: '#523244', vCard: '#f9eef2', vSh: '#d482a4', vBr: '#5e3548', vIn: '#f2e0e7', vSub: '#ebd4dd' },
+      lavender:    { name: 'Oải Hương',       vBg: '#322b4a', vCard: '#f2effa', vSh: '#9482cf', vBr: '#483d6b', vIn: '#e6e1f2', vSub: '#dcd5eb' },
+      matcha:      { name: 'Matcha Trầm',     vBg: '#2b382c', vCard: '#eef2e8', vSh: '#7a9c67', vBr: '#3e5232', vIn: '#e3e8da', vSub: '#d7ded0' },
+      ocean:       { name: 'Biển Đêm',        vBg: '#1e3542', vCard: '#ebf3f7', vSh: '#5c9bb8', vBr: '#2c4f61', vIn: '#dfeaf0', vSub: '#d2e0e8' },
+      milktea:     { name: 'Trà Sữa Ấm',      vBg: '#3b2b20', vCard: '#f5efe6', vSh: '#b08460', vBr: '#573d2b', vIn: '#ebe1d3', vSub: '#e0d3c2' },
+      velvet:      { name: 'Rượu Vang Đỏ',    vBg: '#331820', vCard: '#f5ebee', vSh: '#a35669', vBr: '#4f222c', vIn: '#ebd9de', vSub: '#e0cbd1' },
+      sage:        { name: 'Khói Xám Trầm',   vBg: '#2c3230', vCard: '#eff2f0', vSh: '#7c8c84', vBr: '#3d4542', vIn: '#e2e6e3', vSub: '#d6dbd7' },
+      sunset:      { name: 'Hoàng Hôn Cam',   vBg: '#44231f', vCard: '#fcefe8', vSh: '#db785e', vBr: '#59322c', vIn: '#f2ded4', vSub: '#e6cfc4' },
+      midnight:    { name: 'Xanh Đêm Sâu',    vBg: '#161d2d', vCard: '#e8edf7', vSh: '#4f6ea8', vBr: '#24324f', vIn: '#d9e2f2', vSub: '#cbd6eb' },
+      mint:        { name: 'Bạc Hà Dịu Mát',  vBg: '#1c3831', vCard: '#eaf7f2', vSh: '#50a891', vBr: '#285247', vIn: '#d8eee5', vSub: '#cce2d9' },
+      rosewood:    { name: 'Gỗ Hoa Hồng',     vBg: '#3d252b', vCard: '#f7edef', vSh: '#b56d7c', vBr: '#54363e', vIn: '#ebd9dc', vSub: '#dfcbd0' },
+      caramel:     { name: 'Caramel Cháy',    vBg: '#3b2619', vCard: '#f7eee3', vSh: '#bf7d4b', vBr: '#523724', vIn: '#ebdccd', vSub: '#dfcebd' },
+      amethyst:    { name: 'Thạch Anh Tím',   vBg: '#26193b', vCard: '#f0ebf7', vSh: '#8256bd', vBr: '#3b2959', vIn: '#e2d9ee', vSub: '#d4cae3' },
+      nordic:      { name: 'Băng Bắc Cực',    vBg: '#1d2a33', vCard: '#edf4f7', vSh: '#5a8fa8', vBr: '#2d3f4a', vIn: '#d9e8ed', vSub: '#ccdbe3' },
+      cappuccino:  { name: 'Cappuccino Kem',  vBg: '#332a24', vCard: '#f4ede6', vSh: '#9e806d', vBr: '#473c35', vIn: '#e6dcd4', vSub: '#dbcec5' },
+      berry_dark:  { name: 'Việt Quất Đêm',   vBg: '#201d36', vCard: '#ededf7', vSh: '#6d67b5', vBr: '#332f54', vIn: '#dedbf0', vSub: '#d1cde3' },
+      forest:      { name: 'Rừng Thông Rêu',  vBg: '#1e2d24', vCard: '#ecf4ef', vSh: '#528a66', vBr: '#2f4236', vIn: '#daeae0', vSub: '#cde0d4' },
+      clay:        { name: 'Đất Nung Vintage',vBg: '#382522', vCard: '#f5ece9', vSh: '#a8675d', vBr: '#4d3632', vIn: '#e8dbd7', vSub: '#dcceca' },
+      cyber_pastel:{ name: 'Neon Dịu Mắt',    vBg: '#1d222e', vCard: '#eff3fa', vSh: '#5c80c2', vBr: '#2d3647', vIn: '#dbe3f2', vSub: '#cdd7eb' }
     };
 
     function applyAppearanceLive(targetChar = currentChar) {
@@ -1903,10 +1905,15 @@
       }
       const grid = document.getElementById('viewerThemeGrid');
       const cur = (viewerChar && viewerChar.viewerTheme) || 'default';
+      grid.style.cssText = 'display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; max-height:260px; overflow-y:auto; padding-right:4px;';
       grid.innerHTML = Object.entries(VIEWER_THEMES).map(([k, t]) => `
-        <button type="button" class="theme-swatch-btn ${cur === k ? 'active' : ''}" onclick="previewViewerTheme('${k}')">
-          <div class="theme-dots"><span style="background:${t.vBg}"></span><span style="background:${t.vCard}"></span><span style="background:${t.vSh}"></span></div>
-          <span>${t.name}</span>
+        <button type="button" class="theme-swatch-btn ${cur === k ? 'active' : ''}" onclick="previewViewerTheme('${k}')" style="padding:7px 8px; flex-direction:row; justify-content:flex-start; gap:8px; border-radius:12px;">
+          <div class="theme-dots" style="flex-shrink:0;">
+            <span style="background:${t.vBg}; width:13px; height:13px;"></span>
+            <span style="background:${t.vCard}; width:13px; height:13px;"></span>
+            <span style="background:${t.vSh}; width:13px; height:13px;"></span>
+          </div>
+          <span style="font-size:0.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name}</span>
         </button>`).join('');
       document.getElementById('ownerToolsModal').classList.remove('hidden');
     }
@@ -3054,7 +3061,6 @@
             ${editBtn}
             <div class="g1-card">
               <div class="g1-tape"></div>
-              <div class="g1-stamp"></div>
               <div class="g1-top">
                 ${viewerChar.avatar ? `<img class="g1-avatar" src="${viewerChar.avatar}" alt=""/>` : ''}
                 <div>
