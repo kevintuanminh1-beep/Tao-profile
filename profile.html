@@ -1740,48 +1740,13 @@
       if (activeIconTarget.startsWith('npc_sub_')) {
         const [, , nIdx, sIdx] = activeIconTarget.split('_');
         const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = '';
-        renderNpcs();
-      } else if (activeIconTarget.startsWith('npc_sub_')) {
-        const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = '';
-        renderNpcs();
-      } else if (activeIconTarget.startsWith('npc_sub_')) {
-        const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = '';
+        if (sub) sub.icon = url;
         renderNpcs();
       } else if (activeIconTarget.startsWith('sec_sub_')) {
         const [, , secIdx, subIdx] = activeIconTarget.split('_');
         const sub = currentChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
         if (sub) sub.icon = url;
         renderSectionConfigs();
-      } else if (activeIconTarget.startsWith('npc_sub_')) {
-        const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = url;
-        renderNpcs();
-      } else if (activeIconTarget.startsWith('npc_sub_')) {
-        const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = url;
-        renderNpcs();
-      } else if (activeIconTarget.startsWith('npc_sub_')) {
-        const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = url;
-        renderNpcs();
-      } else if (activeIconTarget.startsWith('npc_sub_')) {
-        const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
-        if (sub) sub.icon = url;
-        renderNpcs();
-      } else if (activeIconTarget.startsWith('setting_direct_')) {
-        const subIdx = Number(activeIconTarget.split('_')[2]);
-        const sec = getSettingSection();
-        if (sec.subItems[subIdx]) sec.subItems[subIdx].icon = url;
-        renderSettingDirect();
       } else if (activeIconTarget.startsWith('setting_direct_')) {
         const subIdx = Number(activeIconTarget.split('_')[2]);
         const sec = getSettingSection();
