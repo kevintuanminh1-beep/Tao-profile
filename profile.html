@@ -1437,8 +1437,14 @@
             </div>
 
             <div class="field-group full">
+              <label class="field-label">🎨 Chọn màu Theme Trang Xem (3 nhóm: Màu Đậm / Pastel Trầm / Pastel Sáng)</label>
+              <div id="creatorThemeGrid" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; padding:8px; background:var(--c-white); border:1.8px solid var(--c-border); border-radius:12px;"></div>
+            </div>
+
+            <div class="field-group full">
               <label class="field-label">🖍️ Màu chữ Tên mục (Nội dung & Tên nhạc tự giữ màu xám dịu mắt)</label>
               <div id="creatorTextColorGrid" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:4px;"></div>
+              <div id="creatorThemePreview" style="margin-top:8px;"></div>
             </div>
           </div>
         </div>
@@ -1805,6 +1811,9 @@
         avatar: '',
         bgImage: '',
         fontFamily: "'Quicksand', sans-serif",
+        viewerTheme: 'default',
+        textColor: '',
+        decors: [],
         fieldIcons: {},
         name: '', nickname: '', age: '', gender: '', birthday: '', height: '',
         location: '', role: '', likes: '', dislikes: '', personality: '', bio: '',
@@ -2079,8 +2088,60 @@
     function setCreatorTextColor(color) {
       currentChar.textColor = color;
       applyAppearanceLive(currentChar);
+      renderCreatorThemeGrid();
       renderTextColorPicker('creatorTextColorGrid', currentChar, false);
+      renderCreatorThemeGrid();
       persistCreatorDraft();
+    }
+
+    function setCreatorTheme(key) {
+      currentChar.viewerTheme = key;
+      applyAppearanceLive(currentChar);
+      renderCreatorThemeGrid();
+      persistCreatorDraft();
+    }
+
+    function renderCreatorThemeGrid() {
+      const grid = document.getElementById('creatorThemeGrid');
+      const prev = document.getElementById('creatorThemePreview');
+      if (!grid) return;
+      const cur = currentChar.viewerTheme || 'default';
+      const renderGroup = (title, groupKey) => {
+        const items = Object.entries(VIEWER_THEMES).filter(([, t]) => t.group === groupKey);
+        return `
+          <div style="font-size:0.78rem; font-weight:700; color:var(--c-border); margin-top:2px;">${title}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:6px;">
+            ${items.map(([k, t]) => `
+              <button type="button" class="theme-swatch-btn ${cur === k ? 'active' : ''}" onclick="setCreatorTheme('${k}')" style="padding:6px 8px; flex-direction:row; justify-content:flex-start; gap:7px; border-radius:10px;">
+                <div class="theme-dots" style="flex-shrink:0;">
+                  <span style="background:${t.vBg}; width:12px; height:12px;"></span>
+                  <span style="background:${t.vCard}; width:12px; height:12px;"></span>
+                  <span style="background:${t.vSh}; width:12px; height:12px;"></span>
+                </div>
+                <span style="font-size:0.73rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name}</span>
+              </button>`).join('')}
+          </div>`;
+      };
+      grid.innerHTML =
+        renderGroup('🖤 Nhóm Màu Đậm (Sâu lắng)', 'deep') +
+        renderGroup('🌙 Nhóm Pastel Trầm (Đậm dịu)', 'dark') +
+        renderGroup('🌸 Nhóm Pastel Sáng (Ngọt ngào)', 'pastel');
+
+      if (prev) {
+        const vt = VIEWER_THEMES[cur] || VIEWER_THEMES.default;
+        const isDark = vt.group === 'dark' || vt.group === 'deep';
+        const titleColor = currentChar.textColor || vt.vText || vt.vBr;
+        const bodyColor = isDark ? '#d8dae0' : '#5c626e';
+        const subColor = isDark ? '#aeb3bd' : '#808694';
+        prev.innerHTML = `
+          <div style="background:${vt.vBg}; padding:12px; border-radius:14px; border:1.8px solid var(--c-border);">
+            <div style="background:${vt.vCard}; border:2px solid ${vt.vBr}; box-shadow:0 6px 0 ${vt.vSh}; border-radius:14px; padding:10px 12px;">
+              <div style="font-weight:700; font-size:0.95rem; color:${titleColor};">Xem thử Theme: ${escapeHtml(vt.name)}</div>
+              <div style="font-size:0.8rem; color:${bodyColor}; margin-top:2px;">Nội dung văn bản hiển thị dịu mắt như thế này</div>
+              <div style="font-size:0.74rem; color:${subColor}; margin-top:2px;">♪ Tên nhạc nền · Chú thích phụ</div>
+            </div>
+          </div>`;
+      }
     }
 
     function previewViewerTheme(key) {
@@ -2315,8 +2376,8 @@
     }
 
     async function saveViewerThemeAndDecor() {
-      await saveViewerInline();
       document.getElementById('ownerToolsModal').classList.add('hidden');
+      await saveViewerInline();
     }
 
     document.getElementById('bgImageInput').addEventListener('change', async (e) => {
@@ -3177,6 +3238,7 @@
       const avInp = document.getElementById('f_avatarUrl');
       if (avInp) avInp.value = (currentChar.avatar && currentChar.avatar.startsWith('http')) ? currentChar.avatar : '';
       applyAppearanceLive(currentChar);
+      renderCreatorThemeGrid();
       renderTextColorPicker('creatorTextColorGrid', currentChar, false);
       applyHiddenFields();
       renderFieldSwitches();
@@ -3337,15 +3399,25 @@
     }
 
     async function saveViewerInline() {
+      if (!viewerChar) return;
+      if (!viewerChar.name) viewerChar.name = 'Nhân vật';
       if (sb) {
         const { error } = await sb.from('characters').upsert({ id: viewerChar.id, name: viewerChar.name, data: viewerChar });
-        if (error) return alert('Lỗi lưu: ' + error.message);
-      } else {
+        if (error) return alert('Lỗi lưu lên Database: ' + error.message);
+      }
+      try {
         const list = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
         const idx = list.findIndex(x => x.id === viewerChar.id);
         if (idx >= 0) list[idx] = viewerChar; else list.unshift(viewerChar);
         localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
-      }
+      } catch {}
+      try {
+        const draftRaw = localStorage.getItem(CREATOR_DRAFT_KEY);
+        const draft = draftRaw ? JSON.parse(draftRaw) : null;
+        if (!draft || draft.id === viewerChar.id) {
+          localStorage.setItem(CREATOR_DRAFT_KEY, JSON.stringify(viewerChar));
+        }
+      } catch {}
       const savedPage = getCurrentViewerPage();
       const wasEditing = viewerCanEdit;
       const wasModalOpen = !document.getElementById('vModalBackdrop').classList.contains('hidden');
@@ -4141,6 +4213,17 @@
         creatorEl.addEventListener('input', syncDraft);
         creatorEl.addEventListener('change', syncDraft);
       }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === CREATOR_DRAFT_KEY && ev.newValue && document.body.classList.contains('creator-mode')) {
+          try {
+            const updated = JSON.parse(ev.newValue);
+            if (updated && updated.id === currentChar.id) {
+              currentChar = updated;
+              populateFormFromChar();
+            }
+          } catch {}
+        }
+      });
       await renderSavedCharList();
     })();
   </script>
