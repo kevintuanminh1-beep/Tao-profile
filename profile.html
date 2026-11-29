@@ -1199,6 +1199,45 @@
     #vModalBackdrop .sub-toggle-body {
       color: var(--v-text) !important;
     }
+
+    /* Chế độ đang Deco: giao diện sạch y hệt lúc Xem (0px chiếm chỗ), chỉ giữ nút Lưu */
+    .owner-switch-bar.deco-clean {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 260;
+      width: auto;
+      margin: 0 !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      justify-content: flex-end !important;
+    }
+    .decor-item.editable {
+      outline: none !important;
+    }
+    .decor-item.editable .decor-del-btn,
+    .decor-item.editable .decor-handle-resize,
+    .decor-item.editable .decor-handle-rotate {
+      display: none;
+    }
+    .decor-item.editable.selected {
+      outline: 2px dashed #7a86c2 !important;
+    }
+    .decor-item.editable.selected .decor-del-btn,
+    .decor-item.editable.selected .decor-handle-resize,
+    .decor-item.editable.selected .decor-handle-rotate {
+      display: flex;
+    }
+    .decor-item.editable.dragging {
+      outline: none !important;
+    }
+    .decor-item.editable.dragging .decor-del-btn,
+    .decor-item.editable.dragging .decor-handle-resize,
+    .decor-item.editable.dragging .decor-handle-rotate {
+      display: none !important;
+    }
   </style>
 </head>
 
@@ -1529,7 +1568,7 @@
 
     <!-- Thanh gọn chỉ Chủ web mới thấy -->
     <div id="ownerSwitchBar" class="owner-switch-bar hidden" style="padding:6px 10px;">
-      <button type="button" class="switch-pill" onclick="goBackToCreator()" style="padding:4px 10px; font-size:0.78rem;">← Trang tạo</button>
+      <button type="button" id="ownerBackBtn" class="switch-pill" onclick="goBackToCreator()" style="padding:4px 10px; font-size:0.78rem;">← Trang tạo</button>
       <div style="display:flex; gap:5px; align-items:center;">
         <button type="button" id="ownerPlusBtn" class="switch-pill hidden" onclick="openOwnerTools('main')" style="padding:4px 10px; font-size:0.85rem; background:#fdf0b8;" title="Theme & Decor">+</button>
         <button type="button" id="ownerSaveBtn" class="switch-pill hidden" onclick="saveViewerInline()" style="padding:4px 10px; font-size:0.78rem; background:#c8f0d4;" title="Lưu thay đổi">💾 Lưu</button>
@@ -1650,7 +1689,8 @@
               <input id="decorUrlInput" class="cute-input" placeholder="Hoặc dán link Ảnh / GIF..." />
               <button type="button" class="cute-btn sm accent" onclick="addDecorFromUrl()">Thêm</button>
             </div>
-            <div style="font-size:0.78rem; opacity:0.8;">Mẹo: Sau khi thêm, bạn có thể kéo thả ảnh Decor trực tiếp trên màn hình, bấm + / - để chỉnh to nhỏ rồi bấm Lưu!</div>
+            <button type="button" class="cute-btn sm accent" style="width:100%;" onclick="enterDecoAlignMode()">🎯 Căn chỉnh Decor có sẵn trên giao diện Xem</button>
+            <div style="font-size:0.78rem; opacity:0.8;">Mẹo: Chọn ảnh hoặc bấm nút trên để chỉnh trực tiếp trên giao diện Xem (chạm ảnh để kéo, phóng to/nhỏ, xoay nghiêng, xóa) rồi bấm 💾 Lưu!</div>
           </div>
         </div>
 
@@ -1680,6 +1720,8 @@
     let currentChar = createEmptyChar();
     let viewerChar = null;
     let viewerCanEdit = false; // Mặc định chế độ xem của khách là KHÔNG được sửa
+    let decoMode = false;      // Chế độ căn chỉnh Decor trên giao diện Xem sạch
+    let selectedDecorId = '';  // ID ảnh Decor đang được chọn để hiện nút sửa
     let activeIconTarget = '';
     let tempGeneratedIcon = '';
     let ytPlayer = null;
@@ -2026,6 +2068,32 @@
       document.getElementById('decorUrlInput').value = '';
     }
 
+    function setDecoMode(on) {
+      decoMode = on;
+      const bar = document.getElementById('ownerSwitchBar');
+      if (bar) bar.classList.toggle('deco-clean', on);
+      ['ownerBackBtn', 'swViewBtn', 'swEditBtn', 'ownerPlusBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', on);
+      });
+      if (!on) selectedDecorId = '';
+      if (!document.getElementById('vModalBackdrop').classList.contains('hidden')) {
+        if (activeNpcDecorKey) openNpcDetailModal(Number(activeNpcDecorKey.split('_')[1]));
+        else openSectionModal(currentModalIdx);
+      } else {
+        renderDecors('main');
+      }
+    }
+
+    function enterDecoAlignMode() {
+      if (!viewerCanEdit) setViewerEditMode(true);
+      document.getElementById('ownerToolsModal').classList.add('hidden');
+      const curPage = getCurrentViewerPage();
+      const first = (viewerChar.decors || []).find(d => d.page === curPage);
+      selectedDecorId = first ? first.id : '';
+      setDecoMode(true);
+    }
+
     function pushDecorItem(url) {
       if (!viewerChar.decors) viewerChar.decors = [];
       if (!viewerCanEdit) setViewerEditMode(true);
@@ -2039,11 +2107,14 @@
           const viewMid = window.innerHeight * 0.4 - rect.top;
           if (rect.height > 0) yPct = Math.max(4, Math.min(82, Math.round((viewMid / rect.height) * 100)));
         } else {
-          const h = Math.max(1, host.clientHeight);
-          yPct = Math.max(4, Math.min(82, Math.round(((host.scrollTop + h * 0.32) / h) * 100)));
+          const fullH = Math.max(1, host.scrollHeight, host.clientHeight);
+          const viewH = Math.max(1, host.clientHeight);
+          yPct = Math.max(4, Math.min(88, Math.round(((host.scrollTop + viewH * 0.32) / fullH) * 100)));
         }
       }
-      viewerChar.decors.push({ id: 'd_' + Date.now(), page, url, x: 35, y: yPct, w: 110, rot: 0 });
+      const newId = 'd_' + Date.now();
+      viewerChar.decors.push({ id: newId, page, url, x: 35, y: yPct, w: 110, rot: 0 });
+      selectedDecorId = newId;
       document.getElementById('ownerToolsModal').classList.add('hidden');
       if (page !== curPage) {
         if (page === 'main') {
@@ -2053,11 +2124,9 @@
         } else {
           const idx = (viewerChar.sections || []).findIndex(s => s.key === page);
           if (idx >= 0) openSectionModal(idx);
-          else renderDecors(curPage);
         }
-      } else {
-        renderDecors(curPage);
       }
+      setDecoMode(true);
     }
 
     let activeNpcDecorKey = '';
@@ -2079,26 +2148,50 @@
       if (!viewerChar) return;
       const host = (pageKey === 'main') ? document.getElementById('viewerView') : document.getElementById('vModalBody');
       if (host && layer.parentElement !== host) host.appendChild(layer);
+      layer.style.height = '0px';
+      if (host && pageKey !== 'main') {
+        layer.style.height = Math.max(host.clientHeight, host.scrollHeight) + 'px';
+      } else {
+        layer.style.height = '';
+      }
       const list = (viewerChar.decors || []).filter(d => d.page === pageKey);
       layer.innerHTML = '';
+      const canTouch = viewerCanEdit;
       list.forEach(d => {
         const el = document.createElement('div');
-        el.className = 'decor-item' + (viewerCanEdit ? ' editable' : '');
+        el.className = 'decor-item' + (canTouch ? ' editable' : '') + (canTouch && selectedDecorId === d.id ? ' selected' : '');
         el.style.left = d.x + '%';
         el.style.top = d.y + '%';
         el.style.width = d.w + 'px';
         el.style.transform = `rotate(${d.rot || 0}deg)`;
-        el.innerHTML = `<img src="${escapeHtml(d.url)}" alt=""/>` + (viewerCanEdit ? `
-          <button type="button" class="decor-del-btn" onclick="event.stopPropagation(); removeDecor('${d.id}')">✕</button>
+        el.innerHTML = `<img src="${escapeHtml(d.url)}" alt=""/>` + (canTouch ? `
+          <button type="button" class="decor-del-btn" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation(); removeDecor('${d.id}')">✕</button>
           <div class="decor-handle-resize" title="Kéo chỉnh to nhỏ">⤢</div>
           <div class="decor-handle-rotate" title="Kéo xoay độ nghiêng">↻</div>` : '');
-        if (viewerCanEdit) makeDecorInteractive(el, d);
+        if (canTouch) makeDecorInteractive(el, d);
         layer.appendChild(el);
       });
     }
 
+    // Chạm ra vùng trống sẽ bỏ chọn khung viền Decor để ngắm thử
+    document.addEventListener('mousedown', (e) => {
+      if (!viewerCanEdit || e.target.closest('.decor-item') || e.target.closest('#ownerToolsModal')) return;
+      if (selectedDecorId) {
+        selectedDecorId = '';
+        document.querySelectorAll('.decor-item.selected').forEach(n => n.classList.remove('selected'));
+      }
+    });
+    document.addEventListener('touchstart', (e) => {
+      if (!viewerCanEdit || e.target.closest('.decor-item') || e.target.closest('#ownerToolsModal')) return;
+      if (selectedDecorId) {
+        selectedDecorId = '';
+        document.querySelectorAll('.decor-item.selected').forEach(n => n.classList.remove('selected'));
+      }
+    }, { passive: true });
+
     function removeDecor(id) {
       viewerChar.decors = (viewerChar.decors || []).filter(d => d.id !== id);
+      if (selectedDecorId === id) selectedDecorId = '';
       renderDecors(getCurrentViewerPage());
     }
 
@@ -2108,26 +2201,39 @@
           if (e.target.classList.contains('decor-del-btn')) return;
           if (mode === 'move' && (e.target.classList.contains('decor-handle-resize') || e.target.classList.contains('decor-handle-rotate'))) return;
           e.stopPropagation();
+
+          selectedDecorId = d.id;
+          if (el.parentElement) {
+            el.parentElement.querySelectorAll('.decor-item').forEach(n => n.classList.toggle('selected', n === el));
+          }
+
           const pt = e.touches ? e.touches[0] : e;
           const startX = pt.clientX, startY = pt.clientY;
           const origX = d.x, origY = d.y, origW = d.w;
           const rect = el.getBoundingClientRect();
           const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+          const startDist = Math.max(8, Math.hypot(startX - cx, startY - cy));
 
           const parentRect = el.parentElement.getBoundingClientRect();
           const pw = Math.max(1, parentRect.width);
           const ph = Math.max(1, parentRect.height);
+          let moved = false;
+
           const onMove = (ev) => {
             if (ev.cancelable) ev.preventDefault();
             const p = ev.touches ? ev.touches[0] : ev;
+            if (!moved && Math.hypot(p.clientX - startX, p.clientY - startY) > 3) {
+              moved = true;
+              if (mode === 'move') el.classList.add('dragging');
+            }
             if (mode === 'move') {
-              d.x = Math.max(0, Math.min(92, origX + ((p.clientX - startX) / pw) * 100));
-              d.y = Math.max(0, Math.min(95, origY + ((p.clientY - startY) / ph) * 100));
+              d.x = Math.max(-5, Math.min(92, origX + ((p.clientX - startX) / pw) * 100));
+              d.y = Math.max(-2, Math.min(96, origY + ((p.clientY - startY) / ph) * 100));
               el.style.left = d.x + '%';
               el.style.top = d.y + '%';
             } else if (mode === 'resize') {
-              const delta = (p.clientX - startX) + (p.clientY - startY);
-              d.w = Math.round(Math.max(32, Math.min(360, origW + delta * 0.7)));
+              const curDist = Math.hypot(p.clientX - cx, p.clientY - cy);
+              d.w = Math.round(Math.max(28, Math.min(420, origW * (curDist / startDist))));
               el.style.width = d.w + 'px';
             } else if (mode === 'rotate') {
               const deg = Math.round(Math.atan2(p.clientY - cy, p.clientX - cx) * (180 / Math.PI) - 90);
@@ -2136,6 +2242,7 @@
             }
           };
           const onEnd = () => {
+            el.classList.remove('dragging');
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onEnd);
             window.removeEventListener('touchmove', onMove);
@@ -2931,13 +3038,28 @@
     // =========================================================
     function setViewerEditMode(canEdit) {
       viewerCanEdit = canEdit;
+      if (!canEdit) {
+        decoMode = false;
+        selectedDecorId = '';
+        const bar = document.getElementById('ownerSwitchBar');
+        if (bar) bar.classList.remove('deco-clean');
+        ['ownerBackBtn', 'swViewBtn', 'swEditBtn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+      }
       document.getElementById('swViewBtn').classList.toggle('active', !canEdit);
       document.getElementById('swEditBtn').classList.toggle('active', canEdit);
       ['ownerPlusBtn', 'ownerSaveBtn', 'modalDecorBtns'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !canEdit);
       });
-      renderDecors(getCurrentViewerPage());
+      if (!document.getElementById('vModalBackdrop').classList.contains('hidden')) {
+        if (activeNpcDecorKey) openNpcDetailModal(Number(activeNpcDecorKey.split('_')[1]));
+        else openSectionModal(currentModalIdx);
+      } else {
+        renderDecors('main');
+      }
     }
 
     function goBackToCreator() {
@@ -3017,9 +3139,32 @@
       }
       const savedPage = getCurrentViewerPage();
       const wasEditing = viewerCanEdit;
+      const wasModalOpen = !document.getElementById('vModalBackdrop').classList.contains('hidden');
+      const savedNpcIdx = activeNpcDecorKey ? Number(activeNpcDecorKey.split('_')[1]) : -1;
+      decoMode = false;
+      selectedDecorId = '';
+      const bar = document.getElementById('ownerSwitchBar');
+      if (bar) bar.classList.remove('deco-clean');
+      ['ownerBackBtn', 'swViewBtn', 'swEditBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      });
       initViewer(viewerChar, true);
-      if (wasEditing) setViewerEditMode(true);
-      renderDecors(savedPage);
+      if (wasEditing) {
+        viewerCanEdit = true;
+        document.getElementById('swViewBtn').classList.remove('active');
+        document.getElementById('swEditBtn').classList.add('active');
+        ['ownerPlusBtn', 'ownerSaveBtn', 'modalDecorBtns'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+      }
+      if (wasModalOpen) {
+        if (savedNpcIdx >= 0) openNpcDetailModal(savedNpcIdx);
+        else openSectionModal(currentModalIdx);
+      } else {
+        renderDecors(savedPage);
+      }
       alert('Đã cập nhật và lưu lên Database!');
     }
 
@@ -3149,7 +3294,7 @@
       if (!sec) return;
       document.getElementById('vModalTitle').textContent = sec.title || '';
       const body = document.getElementById('vModalBody');
-      const editBtn = viewerCanEdit ? `<div style="text-align:right; margin-bottom:10px;"><button class="cute-btn sm blue" onclick="openInlineEditor(${idx})">Sửa mục này</button></div>` : '';
+      const editBtn = (viewerCanEdit && !decoMode) ? `<div style="text-align:right; margin-bottom:10px;"><button class="cute-btn sm blue" onclick="openInlineEditor(${idx})">Sửa mục này</button></div>` : '';
 
       if (sec.key === 'info') {
         const icons = viewerChar.fieldIcons || {};
