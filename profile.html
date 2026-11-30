@@ -539,8 +539,7 @@
     .v-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(25, 31, 43, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(25, 31, 43, 0.78);
       z-index: 100;
       display: flex;
       align-items: center;
@@ -1610,10 +1609,6 @@
         <div style="margin-top:10px; text-align:right;">
           <button type="button" class="cute-btn sm danger" onclick="removeCurrentFieldIcon()">✕ Gỡ ảnh khỏi mục này</button>
         </div>
-        <div style="margin-top:10px; border-top:1.5px dashed #5a463b; padding-top:10px;">
-          <strong style="font-size:0.84rem;">Ảnh / Icon đã lưu (bấm để dùng lại):</strong>
-          <div id="savedIconsTray" class="saved-icons-tray"></div>
-        </div>
       </div>
     </div>
   </div>
@@ -1770,7 +1765,7 @@
 
     const sb = isSupabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const LOCAL_FALLBACK_KEY = 'character_profiles_v1';
-    const SAVED_ICONS_KEY = 'saved_ai_icons_v1';
+    try { localStorage.removeItem('saved_ai_icons_v1'); } catch {}
 
     let currentChar = createEmptyChar();
     let viewerChar = null;
@@ -1869,9 +1864,13 @@
     }
 
     function saveIconToTray(url) {
-      const list = JSON.parse(localStorage.getItem(SAVED_ICONS_KEY) || '[]');
-      if (!list.includes(url)) list.unshift(url);
-      localStorage.setItem(SAVED_ICONS_KEY, JSON.stringify(list.slice(0, 30)));
+      if (!url) return;
+      if (url.startsWith('data:') && url.length > 150000) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(SAVED_ICONS_KEY) || '[]');
+        if (!list.includes(url)) list.unshift(url);
+        localStorage.setItem(SAVED_ICONS_KEY, JSON.stringify(list.slice(0, 20)));
+      } catch {}
     }
 
     function renderSavedIconsTray() {
@@ -2692,9 +2691,9 @@
       try {
         localStorage.setItem(CREATOR_DRAFT_KEY, json);
       } catch {
-        // Nếu bộ nhớ tạm bị đầy (do ảnh base64 cũ), tự dọn cache phụ rồi lưu lại nháp ngay
         try {
           if (sb) localStorage.removeItem(LOCAL_FALLBACK_KEY);
+          localStorage.removeItem('saved_ai_icons_v1');
           localStorage.setItem(CREATOR_DRAFT_KEY, json);
         } catch {}
       }
@@ -2702,7 +2701,10 @@
 
     function persistCreatorDraft() {
       clearTimeout(_draftTimer);
-      _draftTimer = setTimeout(persistCreatorDraftNow, 450);
+      _draftTimer = setTimeout(() => {
+        if (window.requestIdleCallback) requestIdleCallback(persistCreatorDraftNow, { timeout: 800 });
+        else persistCreatorDraftNow();
+      }, 900);
     }
 
     function addCustomField(label = '', value = '', afterKey = '') {
@@ -2854,31 +2856,7 @@
                 </div>
               </div>
 
-              ${(sec.key === 'setting' || sec.key === 'nsfw') ? `
-                <div style="margin-top:6px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <strong style="font-size:0.86rem;">Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
-                    <button type="button" class="cute-btn primary sm" onclick="addSecSubItem(${idx})">+ Thêm mục</button>
-                  </div>
-                  ${subItems.map((it, sIdx) => {
-                    const isOn = it.isCollapsed !== false;
-                    return `
-                      <div style="background:#fff; border:1.5px dashed var(--c-border); border-radius:12px; padding:8px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;">
-                        <div style="display:flex; align-items:center; gap:6px;">
-                          ${it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}
-                          <input class="cute-input" style="flex:1;" placeholder="Tên mục..." value="${escapeHtml(it.label)}" oninput="currentChar.sections[${idx}].subItems[${sIdx}].label=this.value"/>
-                          <button type="button" class="ai-plus-btn" onclick="openAiIconModal('sec_sub_${idx}_${sIdx}')" title="Thêm ảnh/icon">+</button>
-                          <button type="button" class="cute-btn danger sm" onclick="currentChar.sections[${idx}].subItems.splice(${sIdx},1); renderSectionConfigs();">Xóa</button>
-                        </div>
-                        <textarea class="cute-textarea" style="min-height:60px;" placeholder="Nội dung..." oninput="currentChar.sections[${idx}].subItems[${sIdx}].value=this.value">${escapeHtml(it.value)}</textarea>
-                        <div class="mini-switch-wrap" style="margin:0;" onclick="currentChar.sections[${idx}].subItems[${sIdx}].isCollapsed=!${isOn}; renderSectionConfigs();">
-                          <div class="mini-switch ${isOn ? 'on' : ''}"></div>
-                          <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
-                        </div>
-                      </div>`;
-                  }).join('')}
-                </div>
-              ` : ''}
+              ${(sec.key === 'setting' || sec.key === 'nsfw') ? `<div style="font-size:0.78rem; opacity:0.75;">* Các mục chi tiết điền ở Khối 3 (Bối cảnh) và Khối 4 (NSFW) bên dưới.</div>` : ''}
             </div>
           </div>
         `;
@@ -3189,8 +3167,10 @@
         saveBtn.disabled = false;
       }
 
-      document.querySelectorAll('#creatorView .acc-header').forEach(h => h.classList.remove('open'));
-      document.querySelectorAll('#creatorView .acc-body, .npc-acc-body').forEach(b => b.classList.add('collapsed'));
+      if (!silent) {
+        document.querySelectorAll('#creatorView .acc-header').forEach(h => h.classList.remove('open'));
+        document.querySelectorAll('#creatorView .acc-body, .npc-acc-body').forEach(b => b.classList.add('collapsed'));
+      }
       await renderSavedCharList();
       persistCreatorDraftNow();
       if (currentChar.fontFamily) localStorage.setItem('global_char_font', currentChar.fontFamily);
@@ -3303,9 +3283,17 @@
       populateFormFromChar();
     }
 
-    function quickViewChar(id) {
+    async function quickViewChar(id) {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      window.open(`${baseUrl}?c=${encodeURIComponent(id)}&owner=1`, '_blank');
+      const url = `${baseUrl}?c=${encodeURIComponent(id)}&owner=1`;
+      if (id === currentChar.id && document.getElementById('f_name').value.trim()) {
+        const win = window.open('about:blank', '_blank');
+        await saveCurrentChar(true);
+        if (win) win.location.href = url;
+        else window.open(url, '_blank');
+      } else {
+        window.open(url, '_blank');
+      }
     }
 
     function quickCopyCharLink(id) {
@@ -4282,7 +4270,7 @@
       if (sb && currentChar && currentChar.id) {
         try {
           const { data } = await sb.from('characters').select('data').eq('id', currentChar.id).single();
-          if (data && data.data && (data.data._savedAt || 0) >= (currentChar._draftAt || 0)) {
+          if (data && data.data && (data.data._savedAt || 0) > (currentChar._draftAt || 0)) {
             currentChar = data.data;
             persistCreatorDraftNow();
           }
