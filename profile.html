@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Character Profile Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -742,58 +743,63 @@
       border: 1.5px solid #eadec6;
     }
 
-    /* Giao diện Lưới NPC kiểu Ảnh 2 (Pet Grid) */
+    /* Giao diện Lưới NPC tự động co giãn thông minh, màu êm dịu tiệp màu Theme */
     .g2-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      background: #fff8ee;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      background: var(--v-card-inner, rgba(0,0,0,0.2));
       padding: 12px;
-      border-radius: 18px;
-      border: 1.5px solid #e6d5bc;
+      border-radius: 20px;
+      border: 1.8px solid var(--v-border);
     }
     .g2-card {
-      background: #fff;
-      border: 1.8px solid #f0dec2;
-      border-radius: 16px;
-      padding: 10px 8px;
+      background: var(--v-card);
+      border: 1.8px solid var(--v-border);
+      border-radius: 18px;
+      padding: 12px 10px;
       text-align: center;
       cursor: pointer;
       position: relative;
       transition: transform 0.15s ease;
+      box-shadow: 0 4px 0 var(--v-shadow);
     }
-    .g2-card:hover { transform: translateY(-2px); border-color: #f3a64b; }
-    .g2-badge { position: absolute; top: 6px; left: 8px; font-size: 0.72rem; font-weight: 700; color: #e29537; }
+    .g2-card:hover { transform: translateY(-2px); border-color: var(--v-shadow); }
+    .g2-badge { position: absolute; top: 6px; left: 8px; font-size: 0.72rem; font-weight: 700; color: var(--v-sub); }
     .g2-avatar {
-      width: 96px;
-      height: 96px;
-      border-radius: 18px;
+      width: 86px;
+      height: 86px;
+      border-radius: 16px;
       object-fit: cover;
-      margin: 10px auto 8px;
+      margin: 6px auto 8px;
       display: block;
-      background: #fdf0b8;
-      border: 2px solid #5b6478;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      background: var(--v-sub-bg);
+      border: 1.8px solid var(--v-border);
     }
     .g2-lv {
       display: inline-block;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      background: #e5f1ff;
-      color: #4678b2;
-      padding: 2px 7px;
-      border-radius: 8px;
-      margin-bottom: 3px;
+      background: var(--v-sub-bg);
+      color: var(--v-sub);
+      padding: 3px 10px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border: 1px solid var(--v-border);
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .g2-name { font-weight: 700; font-size: 0.86rem; color: var(--v-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g2-name { font-weight: 700; font-size: 0.95rem; color: var(--v-title, var(--v-text)); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .g2-btn {
-      margin-top: 6px;
-      background: linear-gradient(180deg, #ffbe55, #f59b23);
-      color: #fff;
-      border: none;
+      margin-top: 4px;
+      background: var(--v-shadow);
+      color: var(--v-card);
+      border: 1.5px solid var(--v-border);
       border-radius: 99px;
-      padding: 4px 10px;
-      font-size: 0.72rem;
+      padding: 5px 14px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1066,27 +1072,27 @@
     #vModalBackdrop .g1-label,
     #vModalBackdrop .g1-sub { color: var(--v-sub); }
     #vModalBackdrop .g2-grid {
-      background: #e8e2d5;
-      border: 1.8px solid #cfc7b6;
+      background: var(--v-card-inner);
+      border: 1.8px solid var(--v-border);
     }
     #vModalBackdrop .g2-card {
-      background: #f8f4ec;
-      border: 1.8px solid #d3cbbd;
+      background: var(--v-card);
+      border: 1.8px solid var(--v-border);
     }
     #vModalBackdrop .g2-card:hover {
       border-color: var(--v-shadow);
     }
     #vModalBackdrop .g2-avatar {
-      background: #e6ebf7;
-      border-color: #b7c0d6;
+      background: var(--v-sub-bg);
+      border-color: var(--v-border);
     }
     #vModalBackdrop .g2-lv {
-      background: #e2e6f5;
-      color: #4f5d96;
+      background: var(--v-sub-bg);
+      color: var(--v-sub);
     }
     #vModalBackdrop .g2-btn {
       background: var(--v-shadow);
-      color: #fff;
+      color: var(--v-card);
     }
 
     /* Kho icon AI đã lưu */
@@ -1192,7 +1198,7 @@
               <div id="charAvatarPlaceholder" class="avatar-placeholder">📷 Chọn Avatar</div>
             </label>
             <input type="file" id="charAvatarInput" accept="image/*" class="sr-file-input" />
-            <input id="f_avatarUrl" class="cute-input" style="font-size:0.75rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh" oninput="currentChar.avatar = this.value.trim(); renderAvatarPreview();" />
+            <input id="f_avatarUrl" class="cute-input" style="font-size:0.75rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh (Catbox, Imgur...)" oninput="currentChar.avatar = sanitizeImgUrl(this.value); renderAvatarPreview();" />
           </div>
 
           <div class="form-grid">
@@ -1309,7 +1315,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <label for="bgImageInput" class="cute-btn sm blue">📷 Chọn ảnh nền</label>
                 <input type="file" id="bgImageInput" accept="image/*" class="sr-file-input" />
-                <input id="f_bgImage" class="cute-input" style="flex:1; min-width:160px; font-size:0.82rem; padding:6px 10px;" placeholder="Hoặc dán link ảnh nền..." oninput="currentChar.bgImage=this.value.trim();" onchange="applyAppearanceLive();" />
+                <input id="f_bgImage" class="cute-input" style="flex:1; min-width:160px; font-size:0.82rem; padding:6px 10px;" placeholder="Hoặc dán link ảnh nền..." oninput="currentChar.bgImage=sanitizeImgUrl(this.value);" onchange="applyAppearanceLive();" />
                 <button type="button" class="cute-btn sm danger" onclick="clearBgImage()">Về mặc định</button>
               </div>
             </div>
@@ -1683,6 +1689,24 @@
       headerEl.nextElementSibling.classList.toggle('collapsed');
     }
 
+    // Tự động làm sạch link ảnh thông minh (xóa ngoặc kép, bóc link markdown, chuẩn hóa https)
+    function sanitizeImgUrl(url) {
+      if (!url) return '';
+      let u = String(url).trim();
+      // Xóa dấu ngoặc kép hoặc nháy đơn thừa do copy nhầm
+      u = u.replace(/^["']|["']$/g, '');
+      // Nếu lỡ copy định dạng markdown dạng [img](url) hoặc (url), tự bóc lấy link bên trong
+      const mdMatch = u.match(/\((https?:\/\/[^\)]+)\)/i) || u.match(/https?:\/\/[^\s'")\]]+/i);
+      if (mdMatch) {
+        u = mdMatch[1] || mdMatch[0];
+      }
+      u = u.trim();
+      if (u.startsWith('//')) u = 'https:' + u;
+      else if (u.startsWith('http://files.catbox.moe/')) u = u.replace('http://', 'https://');
+      else if (/^files\.catbox\.moe\//i.test(u)) u = 'https://' + u;
+      return u;
+    }
+
     function createEmptyChar() {
       const shortId = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       return {
@@ -1731,8 +1755,9 @@
     }
 
     function applyPickerUrl() {
-      const url = document.getElementById('aiIconPrompt').value.trim();
+      let url = document.getElementById('aiIconPrompt').value.trim();
       if (!url) return alert('Hãy dán link ảnh vào!');
+      url = sanitizeImgUrl(url);
       applyAiIconUrl(url);
     }
 
@@ -2044,7 +2069,7 @@
     }
 
     function addDecorFromUrl() {
-      const url = document.getElementById('decorUrlInput').value.trim();
+      const url = sanitizeImgUrl(document.getElementById('decorUrlInput').value);
       if (!url) return alert('Hãy dán link ảnh hoặc GIF!');
       pushDecorItem(url);
       document.getElementById('decorUrlInput').value = '';
@@ -2256,8 +2281,15 @@
       ['name','nickname','age','gender','birthday','height','location','role','likes','dislikes','personality','bio'].forEach(k => {
         const el = document.getElementById('ico_' + k);
         if (!el) return;
-        if (icons[k]) { el.src = icons[k]; el.classList.remove('hidden'); }
-        else el.classList.add('hidden');
+        const cleanUrl = sanitizeImgUrl(icons[k]);
+        if (cleanUrl) {
+          el.setAttribute('referrerpolicy', 'no-referrer');
+          el.src = cleanUrl;
+          el.classList.remove('hidden');
+          el.onerror = () => { el.classList.add('hidden'); };
+        } else {
+          el.classList.add('hidden');
+        }
       });
       persistCreatorDraft();
     }
@@ -2512,10 +2544,16 @@
       const img = document.getElementById('charAvatarPreview');
       const ph = document.getElementById('charAvatarPlaceholder');
       if (ph) ph.textContent = '📷 Chọn Avatar';
-      if (currentChar.avatar) {
-        img.src = currentChar.avatar;
+      const cleanUrl = sanitizeImgUrl(currentChar.avatar);
+      if (cleanUrl) {
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.src = cleanUrl;
         img.classList.remove('hidden');
         ph.classList.add('hidden');
+        img.onerror = () => {
+          img.classList.add('hidden');
+          if (ph) { ph.textContent = '⚠️ Link ảnh lỗi'; ph.classList.remove('hidden'); }
+        };
       } else {
         img.classList.add('hidden');
         ph.classList.remove('hidden');
@@ -2616,24 +2654,17 @@
     function persistCreatorDraftNow() {
       if (!currentChar || !currentChar.id) return;
       currentChar._draftAt = Date.now();
-      const json = JSON.stringify(currentChar);
       try {
-        localStorage.setItem(CREATOR_DRAFT_KEY, json);
-      } catch {
-        try {
-          if (sb) localStorage.removeItem(LOCAL_FALLBACK_KEY);
-          localStorage.removeItem('saved_ai_icons_v1');
-          localStorage.setItem(CREATOR_DRAFT_KEY, json);
-        } catch {}
+        localStorage.setItem(CREATOR_DRAFT_KEY, JSON.stringify(currentChar));
+      } catch (err) {
+        console.warn('Draft save error:', err);
       }
     }
 
+    // Cơ chế lưu ngầm hoàn toàn không render lại giao diện -> không bao giờ bị gián đoạn khi gõ
     function persistCreatorDraft() {
       clearTimeout(_draftTimer);
-      _draftTimer = setTimeout(() => {
-        if (window.requestIdleCallback) requestIdleCallback(persistCreatorDraftNow, { timeout: 800 });
-        else persistCreatorDraftNow();
-      }, 900);
+      _draftTimer = setTimeout(persistCreatorDraftNow, 1200);
     }
 
     function addCustomField(label = '', value = '', afterKey = '') {
@@ -2795,7 +2826,7 @@
     function setSectionBannerUrl(idx, val) {
       const sec = currentChar.sections[idx];
       if (!sec) return;
-      sec.banner = val.trim();
+      sec.banner = sanitizeImgUrl(val);
       if (sec.key === 'setting') renderSettingDirect();
       renderSectionConfigs();
     }
@@ -2884,10 +2915,10 @@
             <div class="npc-top" style="margin-bottom:12px;">
               <div style="display:flex; flex-direction:column; gap:4px; width:88px; align-items:center;">
                 <label for="npcAv_${idx}" class="thumb-upload" title="Ảnh đại diện NPC">
-                  ${npc.avatar ? `<img src="${npc.avatar}" alt=""/>` : `Ảnh Avatar`}
+                  ${npc.avatar ? `<img src="${escapeHtml(sanitizeImgUrl(npc.avatar))}" referrerpolicy="no-referrer" alt=""/>` : `Ảnh Avatar`}
                 </label>
                 <input type="file" id="npcAv_${idx}" accept="image/*" class="sr-file-input" onchange="uploadNpcAvatar(${idx}, this)" />
-                <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link avatar..." value="${npc.avatar && npc.avatar.startsWith('http') ? escapeHtml(npc.avatar) : ''}" oninput="currentChar.npcs[${idx}].avatar=this.value.trim();" />
+                <input class="cute-input" style="font-size:0.68rem; padding:3px 5px;" placeholder="Link avatar..." value="${npc.avatar && npc.avatar.startsWith('http') ? escapeHtml(npc.avatar) : ''}" oninput="currentChar.npcs[${idx}].avatar=sanitizeImgUrl(this.value);" onchange="renderNpcs();" />
               </div>
               <div class="form-grid" style="flex:1;">
                 <div class="field-group">
@@ -2903,10 +2934,10 @@
                   <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:center;">
                     <label for="npcBan_${idx}" class="cute-btn sm blue">📷 Chọn ảnh bìa</label>
                     <input type="file" id="npcBan_${idx}" accept="image/*" class="sr-file-input" onchange="uploadNpcBanner(${idx}, this)"/>
-                    <input class="cute-input" style="flex:1; min-width:140px; font-size:0.75rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa ngang..." value="${npc.banner && npc.banner.startsWith('http') ? escapeHtml(npc.banner) : ''}" oninput="currentChar.npcs[${idx}].banner=this.value.trim();"/>
+                    <input class="cute-input" style="flex:1; min-width:140px; font-size:0.75rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa ngang..." value="${npc.banner && npc.banner.startsWith('http') ? escapeHtml(npc.banner) : ''}" oninput="currentChar.npcs[${idx}].banner=sanitizeImgUrl(this.value);" onchange="renderNpcs();"/>
                     ${npc.banner ? `<button type="button" class="cute-btn sm danger" onclick="currentChar.npcs[${idx}].banner=''; renderNpcs();">Xóa</button>` : ''}
                   </div>
-                  ${npc.banner ? `<img src="${escapeHtml(npc.banner)}" style="width:100%; max-height:100px; object-fit:cover; border-radius:8px; margin-top:6px; border:1.5px solid var(--c-border);"/>` : ''}
+                  ${npc.banner ? `<img src="${escapeHtml(sanitizeImgUrl(npc.banner))}" referrerpolicy="no-referrer" style="width:100%; max-height:100px; object-fit:cover; border-radius:8px; margin-top:6px; border:1.5px solid var(--c-border);"/>` : ''}
                 </div>
               </div>
             </div>
@@ -2987,8 +3018,9 @@
       currentChar.musicUrl = document.getElementById('f_musicUrl').value.trim();
       currentChar.musicTitle = document.getElementById('f_musicTitle').value.trim();
       currentChar.fontFamily = document.getElementById('f_fontFamily').value;
-      currentChar.bgImage = document.getElementById('f_bgImage').value.trim();
+      currentChar.bgImage = sanitizeImgUrl(document.getElementById('f_bgImage').value);
       if (!currentChar.nsfwData) currentChar.nsfwData = { extra: [] };
+      if (!currentChar.nsfwData.extra) currentChar.nsfwData.extra = [];
       return currentChar;
     }
 
@@ -2997,6 +3029,7 @@
       const npcs = char.npcs || [];
       const w = 620, h = Math.max(320, 260 + Math.ceil(npcs.length / 4) * 60);
       const cx = w / 2, cy = h / 2, radius = Math.min(w, h) * 0.34;
+      const uid = Math.random().toString(36).slice(2, 6);
       let linesSvg = '', nodesSvg = '';
 
       npcs.forEach((npc, i) => {
@@ -3006,27 +3039,30 @@
         const mx = (cx + nx) / 2, my = (cy + ny) / 2;
         const colorMap = { 'NPCs': '#7a86c2', 'Thông tin nhân vật': '#e08b67', 'Bối cảnh': '#5da6a7', 'NSFW': '#d96b88' };
         const strokeColor = colorMap[npc.category] || '#7a86c2';
+        const npcAv = sanitizeImgUrl(npc.avatar);
 
         linesSvg += `
           <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="5,4"/>
           <rect x="${mx - 48}" y="${my - 11}" width="96" height="22" rx="10" fill="#fffdf9" stroke="${strokeColor}" stroke-width="1.5"/>
           <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#434d63">${escapeHtml((npc.relation || 'Liên kết').slice(0, 15))}</text>
         `;
-        const clipId = 'npcClip_' + i;
+        const clipId = `npcClip_${uid}_${i}`;
         nodesSvg += `
           <defs><clipPath id="${clipId}"><circle cx="${nx}" cy="${ny}" r="26"/></clipPath></defs>
           <circle cx="${nx}" cy="${ny}" r="28" fill="#fbe3e4" stroke="${strokeColor}" stroke-width="2.5"/>
-          ${npc.avatar ? `<image href="${npc.avatar}" x="${nx - 26}" y="${ny - 26}" width="52" height="52" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${nx}" y="${ny + 5}" text-anchor="middle" font-size="18">🐾</text>`}
+          ${npcAv ? `<image href="${escapeHtml(npcAv)}" x="${nx - 26}" y="${ny - 26}" width="52" height="52" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${nx}" y="${ny + 5}" text-anchor="middle" font-size="18">🐾</text>`}
           <text x="${nx}" y="${ny + 43}" text-anchor="middle" font-size="12" font-weight="700" fill="#2c3545">${escapeHtml((npc.name || 'NPC ' + (i + 1)).slice(0, 16))}</text>
         `;
       });
 
+      const mainAv = sanitizeImgUrl(char.avatar);
+      const mainClipId = `mainClip_${uid}`;
       const svg = `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%; max-width:620px; height:auto; font-family:Quicksand, sans-serif;">
           ${linesSvg}${nodesSvg}
-          <defs><clipPath id="mainClip"><circle cx="${cx}" cy="${cy}" r="36"/></clipPath></defs>
+          <defs><clipPath id="${mainClipId}"><circle cx="${cx}" cy="${cy}" r="36"/></clipPath></defs>
           <circle cx="${cx}" cy="${cy}" r="39" fill="#fdf0b8" stroke="#5a463b" stroke-width="3"/>
-          ${char.avatar ? `<image href="${char.avatar}" x="${cx - 36}" y="${cy - 36}" width="72" height="72" clip-path="url(#mainClip)" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="26">⭐</text>`}
+          ${mainAv ? `<image href="${escapeHtml(mainAv)}" x="${cx - 36}" y="${cy - 36}" width="72" height="72" clip-path="url(#${mainClipId})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="26">⭐</text>`}
           <rect x="${cx - 60}" y="${cy + 42}" width="120" height="22" rx="10" fill="#5a463b"/>
           <text x="${cx}" y="${cy + 57}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${escapeHtml(centerName.slice(0, 18))}</text>
         </svg>
@@ -3138,10 +3174,11 @@
       if (!confirm('Xóa nhân vật này khỏi Database?')) return;
       if (sb) {
         await sb.from('characters').delete().eq('id', id);
-      } else {
-        const list = (await fetchAllChars()).filter(c => c.id !== id);
-        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
       }
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]').filter(c => c.id !== id);
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
+      } catch {}
       if (id === currentChar.id) resetForm();
       await renderSavedCharList();
     }
@@ -3163,7 +3200,17 @@
 
     function previewShareLink() {
       const url = document.getElementById('shareLinkInput').value;
-      if (url) window.open(url + '&owner=1', '_blank');
+      if (url) window.location.href = url + '&owner=1';
+    }
+
+    async function quickViewChar(id) {
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const url = `${baseUrl}?c=${encodeURIComponent(id)}&owner=1`;
+      if (id === currentChar.id && document.getElementById('f_name').value.trim()) {
+        await saveCurrentChar(true);
+      }
+      // Chuyển hướng trực tiếp để không bao giờ bị trình duyệt di động chặn Pop-up
+      window.location.href = url;
     }
 
     function ensureStandardSections(charObj) {
@@ -3228,19 +3275,6 @@
       populateFormFromChar();
     }
 
-    async function quickViewChar(id) {
-      const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      const url = `${baseUrl}?c=${encodeURIComponent(id)}&owner=1`;
-      if (id === currentChar.id && document.getElementById('f_name').value.trim()) {
-        const win = window.open('about:blank', '_blank');
-        await saveCurrentChar(true);
-        if (win) win.location.href = url;
-        else window.open(url, '_blank');
-      } else {
-        window.open(url, '_blank');
-      }
-    }
-
     function quickCopyCharLink(id) {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
       const url = `${baseUrl}?c=${encodeURIComponent(id)}`;
@@ -3258,11 +3292,12 @@
         return;
       }
       list.forEach(c => {
+        const av = sanitizeImgUrl(c.avatar);
         const div = document.createElement('div');
         div.className = 'saved-char-card';
         div.innerHTML = `
           <div class="saved-char-head">
-            <img src="${c.avatar || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><text y=%2228%22 x=%228%22 font-size=%2224%22>🐱</text></svg>'}" alt=""/>
+            <img src="${av ? escapeHtml(av) : 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><text y=%2228%22 x=%228%22 font-size=%2224%22>🐱</text></svg>'}" referrerpolicy="no-referrer" alt=""/>
             <div style="min-width:0; flex:1;">
               <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.name)}</div>
               ${c.role ? `<div style="font-size:0.78rem; opacity:0.75;">${escapeHtml(c.role)}</div>` : ''}
@@ -3308,8 +3343,21 @@
       }
     }
 
-    function goBackToCreator() {
-      window.location.href = window.location.href.split('?')[0].split('#')[0];
+    async function goBackToCreator() {
+      stopAllMusic();
+      closeSectionModal();
+      document.body.classList.remove('viewer-mode');
+      document.body.classList.add('creator-mode');
+      document.getElementById('viewerView').classList.add('hidden');
+      document.getElementById('creatorView').classList.remove('hidden');
+      document.title = 'Character Profile Studio';
+      window.history.pushState({}, '', window.location.href.split('?')[0].split('#')[0]);
+      if (viewerChar) {
+        currentChar = JSON.parse(JSON.stringify(viewerChar));
+        persistCreatorDraftNow();
+      }
+      await initCreatorMode();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function initViewer(char, skipMusic = false) {
@@ -3340,8 +3388,11 @@
       }
       const badgeEl = document.getElementById('vCharBadge');
       if (badgeEl) badgeEl.style.display = 'none';
-      document.getElementById('vBannerImg').src = char.avatar || '';
-      document.getElementById('vBannerImg').style.display = char.avatar ? 'block' : 'none';
+      const bannerImgEl = document.getElementById('vBannerImg');
+      bannerImgEl.setAttribute('referrerpolicy', 'no-referrer');
+      bannerImgEl.src = sanitizeImgUrl(char.avatar) || '';
+      bannerImgEl.style.display = char.avatar ? 'block' : 'none';
+      bannerImgEl.onerror = () => { bannerImgEl.style.display = 'none'; };
 
       const grid = document.getElementById('vMenuGrid');
       grid.innerHTML = '';
@@ -3354,12 +3405,12 @@
       (char.sections || []).forEach((sec, idx) => {
         if (!hasSectionData(sec)) return;
         const displayTitle = sec.title || '';
-        const thumbSrc = sec.thumb || char.avatar;
+        const thumbSrc = sanitizeImgUrl(sec.thumb || char.avatar);
         const div = document.createElement('div');
         div.className = 'v-menu-item';
         div.onclick = () => openSectionModal(idx);
         div.innerHTML = `
-          ${thumbSrc ? `<div class="v-item-thumb"><img src="${thumbSrc}" alt=""/></div>` : ''}
+          ${thumbSrc ? `<div class="v-item-thumb"><img src="${escapeHtml(thumbSrc)}" referrerpolicy="no-referrer" alt=""/></div>` : ''}
           <div class="v-item-info">
             <h3 class="v-item-title">${escapeHtml(displayTitle)}</h3>
             ${sec.caption ? `<p class="v-item-caption">${escapeHtml(sec.caption)}</p>` : ''}
@@ -3655,7 +3706,7 @@
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <label for="inlineCharAv_${secIdx}" class="cute-btn sm primary">📷 Đổi Avatar nhân vật</label>
               <input type="file" id="inlineCharAv_${secIdx}" accept="image/*" class="sr-file-input" onchange="inlineUploadOnly(this, ${secIdx}, 'avatar')"/>
-              <input class="cute-input" style="flex:1; min-width:140px;" value="${escapeHtml(viewerChar.avatar || '')}" placeholder="Hoặc dán link Avatar..." oninput="viewerChar.avatar = this.value.trim()"/>
+              <input class="cute-input" style="flex:1; min-width:140px;" value="${escapeHtml(viewerChar.avatar || '')}" placeholder="Hoặc dán link Avatar..." oninput="viewerChar.avatar = sanitizeImgUrl(this.value)"/>
             </div>
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
@@ -3806,7 +3857,7 @@
                 onDelete: `viewerChar.sections[${secIdx}].subItems.splice(${sIdx},1); openInlineEditor(${secIdx});`
               })).join('')}
             </div>
-            <button type="button" class="cute-btn primary sm" style="align-self:flex-start;" onclick="${sec.key === 'nsfw' ? `if(!viewerChar.nsfwData)viewerChar.nsfwData={extra:[]}; viewerChar.nsfwData.extra.push({label:'',value:'',isCollapsed:false,isLong:false,confirmed:false}); openInlineEditor(${secIdx});` : `inlineAddSecSub(${secIdx})`}">+ Thêm mục</button>
+            <button type="button" class="cute-btn primary sm" style="align-self:flex-start;" onclick="${sec.key === 'nsfw' ? `if(!viewerChar.nsfwData)viewerChar.nsfwData={extra:[]}; if(!viewerChar.nsfwData.extra)viewerChar.nsfwData.extra=[]; viewerChar.nsfwData.extra.push({label:'',value:'',isCollapsed:false,isLong:false,confirmed:false}); openInlineEditor(${secIdx});` : `inlineAddSecSub(${secIdx})`}">+ Thêm mục</button>
           </div>
         `;
       }
@@ -3823,12 +3874,13 @@
     function renderViewerSectionItem(it, defaultCollapsed = true, wideImage = false) {
       if (!it || (!it.label && !it.value)) return '';
       const isCollapsed = it.isCollapsed !== undefined ? Boolean(it.isCollapsed) : defaultCollapsed;
-      if (wideImage && it.icon) {
+      const safeIcon = sanitizeImgUrl(it.icon);
+      if (wideImage && safeIcon) {
         if (isCollapsed) {
           return `
             <div style="margin-top:12px;">
               <button type="button" onclick="toggleViewerSubItem(this)" class="sub-toggle-btn" style="flex-direction:column; align-items:center; gap:8px; padding:10px;">
-                <img src="${escapeHtml(it.icon)}" class="v-attached-img" style="margin-bottom:0;"/>
+                <img src="${escapeHtml(safeIcon)}" class="v-attached-img" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="margin-bottom:0;"/>
                 <span class="v-centered-title">${escapeHtml(it.label)} <span class="sub-arrow">▼</span></span>
               </button>
               <div class="hidden sub-toggle-body">${escapeHtml(it.value)}</div>
@@ -3836,12 +3888,12 @@
         }
         return `
           <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--g1-border);">
-            <img src="${escapeHtml(it.icon)}" class="v-attached-img"/>
+            <img src="${escapeHtml(safeIcon)}" class="v-attached-img" referrerpolicy="no-referrer" onerror="this.style.display='none'"/>
             <div class="g1-label v-centered-title" style="margin-bottom:4px; font-size:0.9rem;">${escapeHtml(it.label)}</div>
             ${it.value ? `<div class="g1-val" style="white-space:pre-line; margin-top:4px;">${escapeHtml(it.value)}</div>` : ''}
           </div>`;
       }
-      const icoHtml = it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : '';
+      const icoHtml = safeIcon ? `<img src="${escapeHtml(safeIcon)}" class="field-ai-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'"/>` : '';
       if (isCollapsed) {
         return `
           <div style="margin-top:8px;">
@@ -3865,21 +3917,21 @@
       document.getElementById('vModalTitle').textContent = n.name || 'NPC';
       const subItems = n.subItems || [];
 
-      const bannerSrc = n.banner || n.avatar || viewerChar.avatar;
-      const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
+      const bannerSrc = sanitizeImgUrl(n.banner || n.avatar || viewerChar.avatar);
+      const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:16px; border-color:var(--v-border);"><img src="${escapeHtml(bannerSrc)}" referrerpolicy="no-referrer" alt=""/></div>` : '';
       const subHtml = subItems.map(it => renderViewerSectionItem(it, true)).join('');
       const legacyDesc = n.desc ? renderViewerSectionItem({ label: 'Mô tả', value: n.desc, isCollapsed: true }, true) : '';
 
       document.getElementById('vModalBody').innerHTML = `
-        <div style="margin-bottom:12px;">
-          <button type="button" class="cute-btn sm" onclick="openSectionModal(Math.max(0, viewerChar.sections.findIndex(s => s.key === 'npcs')))">← Quay lại danh sách NPC</button>
+        <div style="margin-bottom:14px;">
+          <button type="button" class="cute-btn sm" style="background:var(--v-card-inner); border-color:var(--v-border); color:var(--v-title);" onclick="openSectionModal(Math.max(0, viewerChar.sections.findIndex(s => s.key === 'npcs')))">← Quay lại danh sách NPC</button>
         </div>
         ${bannerHtml}
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-          <h2 style="font-family:'Fredoka',sans-serif; margin:0; font-size:1.6rem; color:var(--v-title, var(--v-text));">${escapeHtml(n.name || 'NPC')}</h2>
-          ${n.relation ? `<span class="tag-pill">${escapeHtml(n.relation)}</span>` : ''}
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; flex-wrap:wrap; border-bottom:1.5px dashed var(--v-border); padding-bottom:10px;">
+          <h2 style="font-family:'Fredoka',sans-serif; margin:0; font-size:1.6rem; color:var(--v-title);">${escapeHtml(n.name || 'NPC')}</h2>
+          ${n.relation ? `<span class="tag-pill" style="background:var(--v-card-inner); border-color:var(--v-border); color:var(--v-title);">${escapeHtml(n.relation)}</span>` : ''}
         </div>
-        ${subHtml || legacyDesc || '<p style="opacity:0.75;">Chưa có thông tin chi tiết.</p>'}
+        ${subHtml || legacyDesc || '<p style="color:var(--v-sub); font-style:italic;">Chưa có thông tin chi tiết.</p>'}
       `;
       renderDecors(activeNpcDecorKey);
     }
@@ -3918,12 +3970,16 @@
       if (sec.key === 'info') {
         const icons = viewerChar.fieldIcons || {};
         const cf = viewerChar.collapseFields || { personality: true, bio: true };
+        const iconTag = (u) => {
+          const clean = sanitizeImgUrl(u);
+          return clean ? `<img src="${escapeHtml(clean)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="field-ai-icon"/>` : '';
+        };
         const rowHtml = (key, label, val) => val
-          ? `<div class="g1-row"><div class="g1-label" style="display:flex;align-items:center;gap:5px;">${icons[key] ? `<img src="${escapeHtml(icons[key])}" class="field-ai-icon"/>` : ''}${escapeHtml(label)}</div><div class="g1-val">${escapeHtml(val)}</div></div>`
+          ? `<div class="g1-row"><div class="g1-label" style="display:flex;align-items:center;gap:5px;">${iconTag(icons[key])}${escapeHtml(label)}</div><div class="g1-val">${escapeHtml(val)}</div></div>`
           : '';
         const makeSubBlock = (label, val, isCollapse, iconUrl = '') => {
           if (!val) return '';
-          const icoHtml = iconUrl ? `<img src="${escapeHtml(iconUrl)}" class="field-ai-icon"/>` : '';
+          const icoHtml = iconTag(iconUrl);
           if (!isCollapse) {
             return `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--g1-border);"><div class="g1-label" style="display:flex;align-items:center;gap:6px;">${icoHtml}${escapeHtml(label)}</div><div style="white-space:pre-line; margin-top:4px;">${escapeHtml(val)}</div></div>`;
           }
@@ -3939,8 +3995,7 @@
           if (f.isLong || f.isCollapsed === true) {
             return makeSubBlock(f.label, f.value, f.isCollapsed === true, f.icon);
           }
-          const ico = f.icon ? `<img src="${escapeHtml(f.icon)}" class="field-ai-icon"/>` : '';
-          return `<div class="g1-row"><div class="g1-label" style="display:flex;align-items:center;gap:5px;">${ico}${escapeHtml(f.label)}</div><div class="g1-val" style="white-space:pre-line;">${escapeHtml(f.value)}</div></div>`;
+          return `<div class="g1-row"><div class="g1-label" style="display:flex;align-items:center;gap:5px;">${iconTag(f.icon)}${escapeHtml(f.label)}</div><div class="g1-val" style="white-space:pre-line;">${escapeHtml(f.value)}</div></div>`;
         };
 
         const renderAnchoredCustom = (afterKey) => {
@@ -3961,15 +4016,16 @@
           bottomCustomInOrder
         ].join('');
 
-        body.innerHTML = `
+        const charAv = sanitizeImgUrl(viewerChar.avatar);
+        body.innerHTML = editBtn + `
           <div class="g1-wrap">
-            ${editBtn}
             <div class="g1-card">
               <div class="g1-tape"></div>
               <div class="g1-top">
-                ${viewerChar.avatar ? `<img class="g1-avatar" src="${viewerChar.avatar}" alt=""/>` : ''}
+                ${charAv ? `<img class="g1-avatar" src="${escapeHtml(charAv)}" referrerpolicy="no-referrer" alt=""/>` : ''}
                 <div>
-                  ${viewerChar.name ? `<h3 class="g1-name" style="display:flex;align-items:center;gap:8px;">${icons.name ? `<img src="${escapeHtml(icons.name)}" class="field-ai-icon" style="width:28px;height:28px;"/>` : ''}${escapeHtml(viewerChar.name)}</h3>` : ''}
+                  <h2 class="g1-name">${escapeHtml(viewerChar.name || 'Nhân vật')}</h2>
+                  ${(viewerChar.nickname || viewerChar.role) ? `<div class="g1-sub">${escapeHtml(viewerChar.nickname || viewerChar.role)}</div>` : ''}
                 </div>
               </div>
               ${renderAnchoredCustom('name')}
@@ -3991,29 +4047,32 @@
         body.innerHTML = `
           ${editBtn}
           <div style="margin-bottom:14px;">
-            <button type="button" id="npcDiagramToggleBtn" class="cute-btn blue" style="width:100%;" onclick="toggleNpcDiagram()">Sơ đồ mối quan hệ (Bấm để mở)</button>
-            <div id="npcDiagramBox" class="hidden" style="background:#fff; border:2px solid #7a86c2; border-radius:18px; padding:12px; margin-top:8px;">
-              <div class="rel-svg-wrap" style="background:#fffaf2; border-color:#d8cbb8;">${svg}</div>
+            <button type="button" id="npcDiagramToggleBtn" class="cute-btn" style="width:100%; background:var(--v-sub-bg); border-color:var(--v-border); color:var(--v-title);" onclick="toggleNpcDiagram()">🕸️ Sơ đồ mối quan hệ (Bấm để mở)</button>
+            <div id="npcDiagramBox" class="hidden" style="background:var(--v-card-inner); border:2px solid var(--v-border); border-radius:18px; padding:12px; margin-top:8px;">
+              <div class="rel-svg-wrap" style="background:var(--v-sub-bg); border-color:var(--v-border);">${svg}</div>
               <div style="text-align:center; margin-top:8px;">
-                <button type="button" class="cute-btn sm" onclick="toggleNpcDiagram()">Thu gọn sơ đồ ▲</button>
+                <button type="button" class="cute-btn sm" style="background:var(--v-card); border-color:var(--v-border); color:var(--v-title);" onclick="toggleNpcDiagram()">Thu gọn sơ đồ ▲</button>
               </div>
             </div>
           </div>
-          ${npcs.length ? `<div class="g2-grid">${npcs.map((n, i) => `
+          ${npcs.length ? `<div class="g2-grid">${npcs.map((n, i) => {
+            const nav = sanitizeImgUrl(n.avatar);
+            return `
             <div class="g2-card" onclick="openNpcDetailModal(${i})">
-              ${n.avatar ? `<img class="g2-avatar" src="${n.avatar}" alt=""/>` : ''}
+              ${nav ? `<img class="g2-avatar" src="${escapeHtml(nav)}" referrerpolicy="no-referrer" alt=""/>` : ''}
               ${n.relation ? `<div class="g2-lv">${escapeHtml(n.relation.slice(0, 14))}</div>` : ''}
               <div class="g2-name">${escapeHtml(n.name || '')}</div>
               <button type="button" class="g2-btn">Xem chi tiết</button>
-            </div>`).join('')}</div>` : ''}`;
+            </div>`;
+          }).join('')}</div>` : ''}`;
       } else if (sec.key === 'nsfw') {
         const nd = viewerChar.nsfwData || {};
         const allItemsHtml = [
           ...(nd.extra || []).map(it => renderViewerSectionItem(it, false, true)),
           ...(sec.subItems || []).map(it => renderViewerSectionItem(it, true, true))
         ].join('');
-        const bannerSrc = sec.banner;
-        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
+        const bannerSrc = sanitizeImgUrl(sec.banner);
+        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" referrerpolicy="no-referrer" alt=""/></div>` : '';
         body.innerHTML = editBtn + `
           <div id="nsfwGate" style="text-align:center; padding:26px 12px;">
             <p style="font-weight:700; font-size:1.05rem; margin-bottom:14px;">Nội dung này dành cho người trên 18 tuổi.<br/>Bạn xác nhận đã đủ 18 tuổi để tiếp tục xem?</p>
@@ -4050,15 +4109,44 @@
       return m ? m[1] : null;
     }
 
+    let ytProgressTimer = null;
+    function stopAllMusic() {
+      const audio = document.getElementById('bgAudio');
+      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+      if (ytPlayer && ytReady && ytPlayer.stopVideo) {
+        try { ytPlayer.stopVideo(); } catch {}
+      }
+      clearInterval(ytProgressTimer);
+      ytProgressTimer = null;
+      activeAudioType = 'none';
+      updatePlayState(false);
+      const fill = document.getElementById('vProgressFill');
+      if (fill) fill.style.width = '0%';
+      const toast = document.getElementById('musicToast');
+      if (toast) toast.classList.add('hidden');
+    }
+
     function setupMusicPlayer(char) {
+      stopAllMusic();
       const audio = document.getElementById('bgAudio');
       const ytId = extractYouTubeId(char.musicUrl);
       if (ytId) {
         activeAudioType = 'youtube';
+        const startYtTimer = () => {
+          clearInterval(ytProgressTimer);
+          ytProgressTimer = setInterval(() => {
+            if (activeAudioType === 'youtube' && isPlaying && ytPlayer && ytReady && ytPlayer.getDuration) {
+              const dur = ytPlayer.getDuration();
+              const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
+              if (dur > 0) document.getElementById('vProgressFill').style.width = ((cur / dur) * 100) + '%';
+            }
+          }, 500);
+        };
         const initYT = () => {
           if (ytPlayer && ytPlayer.loadVideoById) {
             ytPlayer.loadVideoById(ytId);
             ytReady = true;
+            startYtTimer();
             return;
           }
           ytPlayer = new YT.Player('ytPlayer', {
@@ -4068,6 +4156,7 @@
               onReady: (ev) => {
                 ytReady = true;
                 try { ev.target.playVideo(); } catch {}
+                startYtTimer();
                 setTimeout(() => {
                   if (!ytPlayer.getPlayerState || ytPlayer.getPlayerState() !== 1) {
                     document.getElementById('musicToast').classList.remove('hidden');
@@ -4098,9 +4187,9 @@
           document.getElementById('musicToast').classList.remove('hidden');
           document.body.addEventListener('click', manualStartMusic, { once: true });
         });
-        audio.addEventListener('timeupdate', () => {
+        audio.ontimeupdate = () => {
           if (audio.duration) document.getElementById('vProgressFill').style.width = ((audio.currentTime / audio.duration) * 100) + '%';
-        });
+        };
       }
     }
 
@@ -4194,22 +4283,8 @@
     // =========================================================
     // 6. KHỞI ĐỘNG
     // =========================================================
-    (async function bootstrap() {
-      const params = new URLSearchParams(window.location.search);
-      const charId = params.get('c');
-
-      if (charId) {
-        if (sb) {
-          const { data, error } = await sb.from('characters').select('data').eq('id', charId).single();
-          if (data && data.data) { initViewer(data.data); return; }
-        }
-        const localList = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
-        const found = localList.find(x => x.id === charId);
-        if (found) { initViewer(found); return; }
-        alert('Không tìm thấy Character này!');
-        return;
-      }
-
+    let creatorInitialized = false;
+    async function initCreatorMode() {
       if (ADMIN_PIN && localStorage.getItem('pin_ok_' + ADMIN_PIN) !== '1') {
         const inputPin = prompt('Nhập mã PIN để vào Trang Tạo Character:');
         if (inputPin !== ADMIN_PIN) {
@@ -4228,55 +4303,108 @@
         badge.textContent = '🟡 Chưa điền mã Supabase';
       }
 
-      const savedDraft = localStorage.getItem(CREATOR_DRAFT_KEY);
-      if (savedDraft) {
-        try {
-          const parsed = JSON.parse(savedDraft);
-          if (parsed && parsed.id) currentChar = parsed;
-        } catch {}
+      if (!creatorInitialized) {
+        const savedDraft = localStorage.getItem(CREATOR_DRAFT_KEY);
+        if (savedDraft) {
+          try {
+            const parsed = JSON.parse(savedDraft);
+            if (parsed && parsed.id) currentChar = parsed;
+          } catch {}
+        }
+        // Nếu trên Supabase có bản mới hơn (vừa sửa từ Trang Xem hoặc thiết bị khác) thì tự lấy về
+        if (sb && currentChar && currentChar.id) {
+          try {
+            const { data } = await sb.from('characters').select('data').eq('id', currentChar.id).single();
+            if (data && data.data && (data.data._savedAt || 0) > (currentChar._draftAt || 0)) {
+              currentChar = data.data;
+              persistCreatorDraftNow();
+            }
+          } catch {}
+        }
       }
-      // Nếu trên Supabase có bản mới hơn (vừa sửa từ Trang Xem hoặc thiết bị khác) thì tự lấy về
-      if (sb && currentChar && currentChar.id) {
-        try {
-          const { data } = await sb.from('characters').select('data').eq('id', currentChar.id).single();
-          if (data && data.data && (data.data._savedAt || 0) > (currentChar._draftAt || 0)) {
-            currentChar = data.data;
-            persistCreatorDraftNow();
-          }
-        } catch {}
-      }
+
       populateFormFromChar();
       const creatorEl = document.getElementById('creatorView');
       if (creatorEl && !creatorEl.dataset.draftBound) {
         creatorEl.dataset.draftBound = '1';
-        const syncDraft = () => { collectFormToChar(); persistCreatorDraft(); };
-        creatorEl.addEventListener('input', syncDraft);
-        creatorEl.addEventListener('change', syncDraft);
+        // Chỉ lưu ngầm dữ liệu text khi gõ, TUYỆT ĐỐI không render lại DOM
+        creatorEl.addEventListener('input', (e) => {
+          if (e.target && e.target.id && e.target.id.startsWith('f_')) {
+            const key = e.target.id.replace('f_', '');
+            if (key !== 'avatarUrl' && key !== 'setting_banner') {
+              currentChar[key] = (key === 'bgImage') ? sanitizeImgUrl(e.target.value) : e.target.value;
+            }
+          }
+          persistCreatorDraft();
+        });
+        creatorEl.addEventListener('change', () => {
+          collectFormToChar();
+          persistCreatorDraft();
+        });
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden' && document.body.classList.contains('creator-mode')) {
             collectFormToChar();
             persistCreatorDraftNow();
           }
         });
-        window.addEventListener('pagehide', () => {
-          if (document.body.classList.contains('creator-mode')) {
-            collectFormToChar();
-            persistCreatorDraftNow();
-          }
-        });
       }
-      window.addEventListener('storage', (ev) => {
-        if (ev.key === CREATOR_DRAFT_KEY && ev.newValue && document.body.classList.contains('creator-mode')) {
+      creatorInitialized = true;
+      await renderSavedCharList();
+    }
+
+    (async function bootstrap() {
+      const params = new URLSearchParams(window.location.search);
+      const charId = params.get('c');
+
+      if (charId) {
+        // 1. Tìm ngay trong bộ nhớ máy (LocalStorage) trước để mở siêu tốc 0.1s
+        let localList = [];
+        try { localList = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]'); } catch {}
+        let found = localList.find(x => x.id === charId);
+
+        // 2. Kiểm tra bản nháp đang mở nếu trùng khớp ID
+        if (!found) {
           try {
-            const updated = JSON.parse(ev.newValue);
-            if (updated && updated.id === currentChar.id) {
-              currentChar = updated;
-              populateFormFromChar();
-            }
+            const draft = JSON.parse(localStorage.getItem(CREATOR_DRAFT_KEY) || '{}');
+            if (draft && draft.id === charId) found = draft;
           } catch {}
         }
-      });
-      await renderSavedCharList();
+
+        // 3. Nếu tìm thấy dữ liệu máy thì hiển thị ngay lập tức, không chờ mạng
+        if (found) {
+          initViewer(found);
+        }
+
+        // 4. Nếu có Supabase thì đồng bộ ngầm bản mới nhất
+        if (sb) {
+          try {
+            const timeoutFetch = new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 2500));
+            const { data, error } = await Promise.race([
+              sb.from('characters').select('data').eq('id', charId).single(),
+              timeoutFetch
+            ]);
+            if (!error && data && data.data) {
+              saveToLocalList(data.data);
+              const changed = !found || JSON.stringify(found) !== JSON.stringify(data.data);
+              if (changed) {
+                const sameMusic = found && found.musicUrl === data.data.musicUrl;
+                initViewer(data.data, Boolean(sameMusic));
+              }
+              return;
+            }
+          } catch (e) {
+            console.warn('Lấy dữ liệu từ Cloud bị chậm hoặc lỗi, dùng dữ liệu máy:', e);
+          }
+        }
+
+        if (found) return;
+
+        alert('Không tìm thấy thông tin nhân vật này! Đang quay lại trang tạo...');
+        window.location.href = window.location.href.split('?')[0].split('#')[0];
+        return;
+      }
+
+      await initCreatorMode();
     })();
   </script>
 </body>
