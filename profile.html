@@ -41,8 +41,11 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html, body, *, input, textarea, select, button, h1, h2, h3, h4, p, span, div {
-      font-family: var(--char-font, 'Quicksand', sans-serif) !important;
+    html, body {
+      font-family: var(--char-font, 'Quicksand', sans-serif);
+    }
+    input, textarea, select, button {
+      font-family: inherit;
     }
 
     body {
@@ -939,14 +942,11 @@
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
 
-    /* Áp dụng Font chữ đã chọn cho toàn bộ Trang Xem (kể cả tiêu đề) */
-    body.viewer-mode, body.viewer-mode * {
-      font-family: var(--char-font, 'Quicksand', sans-serif) !important;
-    }
-
-    /* Áp dụng Font chữ đã chọn cho toàn bộ Trang Xem (kể cả tiêu đề) */
-    body.viewer-mode, body.viewer-mode * {
-      font-family: var(--char-font, 'Quicksand', sans-serif) !important;
+    /* Áp dụng Font chữ đã chọn cho toàn bộ Trang Xem (không dùng * !important để tránh lag) */
+    body.viewer-mode,
+    body.viewer-mode h1, body.viewer-mode h2, body.viewer-mode h3,
+    body.viewer-mode input, body.viewer-mode textarea, body.viewer-mode select, body.viewer-mode button {
+      font-family: var(--char-font, 'Quicksand', sans-serif);
     }
 
     /* Bảng Theme Swatch kiểu Ảnh 1 & 2 */
@@ -1430,7 +1430,7 @@
                   📷 Chọn ảnh nền
                   <input type="file" id="bgImageInput" accept="image/*" hidden />
                 </label>
-                <input id="f_bgImage" class="cute-input" style="flex:1; min-width:160px; font-size:0.82rem; padding:6px 10px;" placeholder="Hoặc dán link ảnh nền..." oninput="currentChar.bgImage=this.value.trim(); applyAppearanceLive();" />
+                <input id="f_bgImage" class="cute-input" style="flex:1; min-width:160px; font-size:0.82rem; padding:6px 10px;" placeholder="Hoặc dán link ảnh nền..." oninput="currentChar.bgImage=this.value.trim();" onchange="applyAppearanceLive();" />
                 <button type="button" class="cute-btn sm danger" onclick="clearBgImage()">Về mặc định</button>
               </div>
             </div>
@@ -2104,7 +2104,6 @@
     function setCreatorTextColor(color) {
       currentChar.textColor = color;
       applyAppearanceLive(currentChar);
-      renderCreatorThemeGrid();
       renderTextColorPicker('creatorTextColorGrid', currentChar, false);
       renderCreatorThemeGrid();
       persistCreatorDraft();
@@ -2431,7 +2430,7 @@
         div.innerHTML = `
           ${wideImg ? `<img src="${escapeHtml(item.icon)}" class="field-banner-preview"/>` : ''}
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <input class="cute-input" style="flex:1; min-width:150px; ${wideImg ? 'text-align:center;' : ''}" placeholder="${cfg.placeholder || 'Nhập tên mục mới...'}" value="${escapeHtml(item.label)}" oninput="(${cfg.onLabel})(this.value); persistCreatorDraft();" onkeydown="if(event.key==='Enter'){event.preventDefault(); ${cfg.onConfirm};}" />
+            <input class="cute-input" style="flex:1; min-width:150px; ${wideImg ? 'text-align:center;' : ''}" placeholder="${cfg.placeholder || 'Nhập tên mục mới...'}" value="${escapeHtml(item.label)}" oninput="(${cfg.onLabel})(this.value);" onkeydown="if(event.key==='Enter'){event.preventDefault(); ${cfg.onConfirm};}" />
             ${cfg.iconKey ? `<button type="button" class="ai-plus-btn" onclick="openAiIconModal('${cfg.iconKey}')" title="Chọn ảnh">🖼️</button>` : ''}
             <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="${cfg.onToggleLong}" title="Chế độ điền dài">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
             <button type="button" class="cute-btn primary sm" onclick="${cfg.onConfirm}">✓ Xong</button>
@@ -2452,12 +2451,12 @@
             </span>
           </div>
           ${isLong
-            ? `<textarea class="cute-textarea" oninput="(${cfg.onValue})(this.value); persistCreatorDraft();">${escapeHtml(item.value)}</textarea>
+            ? `<textarea class="cute-textarea" oninput="(${cfg.onValue})(this.value);">${escapeHtml(item.value)}</textarea>
                <div class="mini-switch-wrap" onclick="${cfg.onToggleCollapse}">
                  <div class="mini-switch ${isCollapsed ? 'on' : ''}"></div>
                  <span>Bật: Dạng mục bấm xem · Tắt: Hiện thẳng</span>
                </div>`
-            : `<input class="cute-input" value="${escapeHtml(item.value)}" oninput="(${cfg.onValue})(this.value); persistCreatorDraft();" />`}`;
+            : `<input class="cute-input" value="${escapeHtml(item.value)}" oninput="(${cfg.onValue})(this.value);" />`}`;
       }
       return div;
     }
@@ -2684,8 +2683,26 @@
     }
 
     const CREATOR_DRAFT_KEY = 'creator_active_draft_v1';
+    let _draftTimer = null;
+
+    function persistCreatorDraftNow() {
+      if (!currentChar || !currentChar.id) return;
+      currentChar._draftAt = Date.now();
+      const json = JSON.stringify(currentChar);
+      try {
+        localStorage.setItem(CREATOR_DRAFT_KEY, json);
+      } catch {
+        // Nếu bộ nhớ tạm bị đầy (do ảnh base64 cũ), tự dọn cache phụ rồi lưu lại nháp ngay
+        try {
+          if (sb) localStorage.removeItem(LOCAL_FALLBACK_KEY);
+          localStorage.setItem(CREATOR_DRAFT_KEY, json);
+        } catch {}
+      }
+    }
+
     function persistCreatorDraft() {
-      try { localStorage.setItem(CREATOR_DRAFT_KEY, JSON.stringify(currentChar)); } catch {}
+      clearTimeout(_draftTimer);
+      _draftTimer = setTimeout(persistCreatorDraftNow, 450);
     }
 
     function addCustomField(label = '', value = '', afterKey = '') {
@@ -2804,7 +2821,7 @@
               <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:6px;">
                 <label class="field-label">🖼️ Ảnh mục ở Trang Chính (ô vuông bên ngoài)</label>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input class="cute-input" style="flex:1; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh Trang Chính..." value="${escapeHtml(sec.thumb || '')}" oninput="currentChar.sections[${idx}].thumb=this.value.trim(); persistCreatorDraft();" />
+                  <input class="cute-input" style="flex:1; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh Trang Chính..." value="${escapeHtml(sec.thumb || '')}" oninput="currentChar.sections[${idx}].thumb=this.value.trim();" onchange="renderSectionConfigs();" />
                   ${sec.thumb ? `<button type="button" class="cute-btn sm danger" onclick="currentChar.sections[${idx}].thumb=''; renderSectionConfigs();">Xóa</button>` : ''}
                 </div>
               </div>
@@ -2818,7 +2835,7 @@
                     📷 Chọn ảnh bìa ngang
                     <input type="file" accept="image/*" hidden onchange="uploadSectionBanner(${idx}, this)" />
                   </label>
-                  <input class="cute-input" style="flex:1; min-width:150px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa ngang..." value="${escapeHtml(sec.banner || '')}" oninput="setSectionBannerUrl(${idx}, this.value)" />
+                  <input class="cute-input" style="flex:1; min-width:150px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa ngang..." value="${escapeHtml(sec.banner || '')}" oninput="currentChar.sections[${idx}].banner=this.value.trim();" onchange="setSectionBannerUrl(${idx}, this.value)" />
                   ${sec.banner ? `<button type="button" class="cute-btn sm danger" onclick="setSectionBannerUrl(${idx}, '')">Xóa</button>` : ''}
                 </div>
                 ${sec.banner ? `<img src="${escapeHtml(sec.banner)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; margin-top:8px; border:1.5px solid var(--c-border);"/>` : ''}
@@ -3142,11 +3159,14 @@
     }
 
     async function saveCurrentChar(silent = false) {
+      clearTimeout(_draftTimer);
       collectFormToChar();
       if (!currentChar.name) {
         alert('Bạn hãy nhập Tên nhân vật trước nhé!');
         return false;
       }
+      currentChar._savedAt = Date.now();
+      currentChar._draftAt = currentChar._savedAt;
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.disabled = true;
 
@@ -3165,26 +3185,26 @@
         const list = await fetchAllChars();
         const idx = list.findIndex(c => c.id === currentChar.id);
         if (idx >= 0) list[idx] = currentChar; else list.unshift(currentChar);
-        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
+        try { localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list)); } catch {}
         saveBtn.disabled = false;
       }
 
-      // Tự thu gọn TẤT CẢ các mục (cả NPC) sau khi bấm lưu
       document.querySelectorAll('#creatorView .acc-header').forEach(h => h.classList.remove('open'));
       document.querySelectorAll('#creatorView .acc-body, .npc-acc-body').forEach(b => b.classList.add('collapsed'));
       await renderSavedCharList();
-      persistCreatorDraft();
+      persistCreatorDraftNow();
       if (currentChar.fontFamily) localStorage.setItem('global_char_font', currentChar.fontFamily);
       if (!silent) alert('Đã lưu "' + currentChar.name + '" lên Database thành công!');
       return true;
     }
 
     async function loadCharToForm(id) {
+      clearTimeout(_draftTimer);
       const list = await fetchAllChars();
       const found = list.find(c => c.id === id);
       if (!found) return;
       currentChar = JSON.parse(JSON.stringify(found));
-      persistCreatorDraft();
+      persistCreatorDraftNow();
       populateFormFromChar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3423,16 +3443,19 @@
     async function saveViewerInline() {
       if (!viewerChar) return;
       if (!viewerChar.name) viewerChar.name = 'Nhân vật';
+      viewerChar._savedAt = Date.now();
+      viewerChar._draftAt = viewerChar._savedAt;
       if (sb) {
         const { error } = await sb.from('characters').upsert({ id: viewerChar.id, name: viewerChar.name, data: viewerChar });
         if (error) return alert('Lỗi lưu lên Database: ' + error.message);
+      } else {
+        try {
+          const list = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
+          const idx = list.findIndex(x => x.id === viewerChar.id);
+          if (idx >= 0) list[idx] = viewerChar; else list.unshift(viewerChar);
+          localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
+        } catch {}
       }
-      try {
-        const list = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '[]');
-        const idx = list.findIndex(x => x.id === viewerChar.id);
-        if (idx >= 0) list[idx] = viewerChar; else list.unshift(viewerChar);
-        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
-      } catch {}
       try {
         const draftRaw = localStorage.getItem(CREATOR_DRAFT_KEY);
         const draft = draftRaw ? JSON.parse(draftRaw) : null;
@@ -4255,6 +4278,16 @@
           if (parsed && parsed.id) currentChar = parsed;
         } catch {}
       }
+      // Nếu trên Supabase có bản mới hơn (vừa sửa từ Trang Xem hoặc thiết bị khác) thì tự lấy về
+      if (sb && currentChar && currentChar.id) {
+        try {
+          const { data } = await sb.from('characters').select('data').eq('id', currentChar.id).single();
+          if (data && data.data && (data.data._savedAt || 0) >= (currentChar._draftAt || 0)) {
+            currentChar = data.data;
+            persistCreatorDraftNow();
+          }
+        } catch {}
+      }
       populateFormFromChar();
       const creatorEl = document.getElementById('creatorView');
       if (creatorEl && !creatorEl.dataset.draftBound) {
@@ -4262,6 +4295,18 @@
         const syncDraft = () => { collectFormToChar(); persistCreatorDraft(); };
         creatorEl.addEventListener('input', syncDraft);
         creatorEl.addEventListener('change', syncDraft);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && document.body.classList.contains('creator-mode')) {
+            collectFormToChar();
+            persistCreatorDraftNow();
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          if (document.body.classList.contains('creator-mode')) {
+            collectFormToChar();
+            persistCreatorDraftNow();
+          }
+        });
       }
       window.addEventListener('storage', (ev) => {
         if (ev.key === CREATOR_DRAFT_KEY && ev.newValue && document.body.classList.contains('creator-mode')) {
