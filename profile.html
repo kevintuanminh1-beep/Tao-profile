@@ -819,6 +819,27 @@
       border: 1.5px solid #d9c7ab; background: #fff; flex-shrink: 0;
       vertical-align: middle; box-shadow: 0 1px 4px rgba(90, 70, 59, 0.12);
     }
+    .field-banner-preview {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; object-fit: cover;
+      border: 1.8px solid var(--c-border); background: #fff; display: block;
+      margin: 2px 0 6px; box-shadow: 0 2px 8px rgba(90, 70, 59, 0.12);
+    }
+    .field-group.has-img { grid-column: 1 / -1; }
+    .field-group.has-img .label-row {
+      flex-direction: column; align-items: center; gap: 5px;
+    }
+    .field-group.has-img .label-left {
+      justify-content: center; text-align: center; width: 100%;
+    }
+    .v-attached-img {
+      width: 100%; aspect-ratio: 16 / 9; min-height: 175px; object-fit: cover;
+      border-radius: 16px; border: 1.8px solid var(--v-border); display: block;
+      margin-bottom: 8px; background: var(--v-sub-bg);
+    }
+    .v-centered-title {
+      text-align: center !important; justify-content: center !important;
+      width: 100%; display: flex; align-items: center; gap: 6px;
+    }
     .ai-plus-btn {
       width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--c-border);
       background: #fff; color: var(--c-border); font-weight: 700; font-size: 0.85rem;
@@ -1481,19 +1502,6 @@
         <span class="acc-arrow">▼</span>
       </div>
       <div class="acc-body collapsed">
-        <div style="padding:10px; background:rgba(242,237,228,0.82); border:1.6px solid var(--c-border); border-radius:14px; margin-bottom:12px;">
-          <label class="field-label">🖼️ Ảnh bìa ngang lớn ở đầu trang Bối cảnh</label>
-          <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
-            <label class="cute-btn sm blue">
-              📷 Chọn ảnh
-              <input type="file" accept="image/*" hidden onchange="uploadSettingBannerDirect(this)"/>
-            </label>
-            <input id="f_setting_banner" class="cute-input" style="flex:1; min-width:160px; font-size:0.82rem; padding:6px 10px;" placeholder="Hoặc dán link ảnh bìa bối cảnh..." oninput="setSettingBannerDirect(this.value)"/>
-            <button type="button" class="cute-btn sm danger" onclick="setSettingBannerDirect('')">Xóa</button>
-          </div>
-          <div id="settingBannerPreviewWrap" style="margin-top:6px;"></div>
-        </div>
-
         <strong style="font-size:0.92rem; display:block; margin-bottom:8px;">Các mục chi tiết Bối cảnh (Thế giới, Phe phái, Sự kiện...)</strong>
         <div id="settingSubItemsList" class="form-grid"></div>
         <button type="button" class="cute-btn primary sm" style="margin-top:10px;" onclick="addSettingSubItemDirect()">+ Thêm mục</button>
@@ -1581,7 +1589,7 @@
   </div>
 
   <!-- MODAL CHỌN ẢNH / ICON (TỪ THƯ VIỆN HOẶC DÁN LINK) -->
-  <div id="aiIconModal" class="v-modal-backdrop hidden" onclick="if(event.target.id==='aiIconModal') this.classList.add('hidden')">
+  <div id="aiIconModal" class="v-modal-backdrop hidden" style="z-index:210;" onclick="if(event.target.id==='aiIconModal') this.classList.add('hidden')">
     <div class="v-modal" style="max-width:440px; background:#e6dccb; border-color:#4d433d; box-shadow:0 8px 0 #b8a999;">
       <div class="v-modal-head" style="border-color:#cfc3b4;">
         <h3 style="color:#4d433d;">🖼️ Thêm Ảnh / Icon</h3>
@@ -1832,9 +1840,11 @@
       };
     }
 
+    let activeIconInViewer = false;
     // Chọn ảnh / icon từ Thư viện hoặc Link URL
-    function openAiIconModal(fieldKey) {
+    function openAiIconModal(fieldKey, inViewer = false) {
       activeIconTarget = fieldKey;
+      activeIconInViewer = inViewer;
       document.getElementById('aiIconPrompt').value = '';
       renderSavedIconsTray();
       document.getElementById('aiIconModal').classList.remove('hidden');
@@ -1873,65 +1883,71 @@
     }
 
     function applyAiIconUrl(url) {
+      const targetChar = activeIconInViewer ? viewerChar : currentChar;
+      if (!targetChar) return;
       if (activeIconTarget.startsWith('npc_sub_')) {
         const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        const sub = targetChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
         if (sub) sub.icon = url;
-        renderNpcs();
+        if (!activeIconInViewer) renderNpcs();
       } else if (activeIconTarget.startsWith('sec_sub_')) {
         const [, , secIdx, subIdx] = activeIconTarget.split('_');
-        const sub = currentChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
+        const sub = targetChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
         if (sub) sub.icon = url;
-        renderSectionConfigs();
+        if (!activeIconInViewer) renderSectionConfigs();
       } else if (activeIconTarget.startsWith('setting_direct_')) {
         const subIdx = Number(activeIconTarget.split('_')[2]);
-        const sec = getSettingSection();
-        if (sec.subItems[subIdx]) sec.subItems[subIdx].icon = url;
-        renderSettingDirect();
+        const sec = activeIconInViewer ? (targetChar.sections || []).find(s => s.key === 'setting') : getSettingSection();
+        if (sec?.subItems?.[subIdx]) sec.subItems[subIdx].icon = url;
+        if (!activeIconInViewer) renderSettingDirect();
       } else if (activeIconTarget.startsWith('cf_')) {
         const idx = Number(activeIconTarget.slice(3));
-        if (currentChar.customFields[idx]) currentChar.customFields[idx].icon = url;
-        renderCustomFields();
+        if (targetChar.customFields?.[idx]) targetChar.customFields[idx].icon = url;
+        if (!activeIconInViewer) renderCustomFields();
       } else if (activeIconTarget.startsWith('nsfw_sub_')) {
         const subIdx = Number(activeIconTarget.split('_')[2]);
-        if (currentChar.nsfwData?.extra?.[subIdx]) currentChar.nsfwData.extra[subIdx].icon = url;
-        renderNsfwFields();
+        if (targetChar.nsfwData?.extra?.[subIdx]) targetChar.nsfwData.extra[subIdx].icon = url;
+        if (!activeIconInViewer) renderNsfwFields();
       } else {
-        if (!currentChar.fieldIcons) currentChar.fieldIcons = {};
-        currentChar.fieldIcons[activeIconTarget] = url;
-        renderFieldIcons();
+        if (!targetChar.fieldIcons) targetChar.fieldIcons = {};
+        targetChar.fieldIcons[activeIconTarget] = url;
+        if (!activeIconInViewer) renderFieldIcons();
       }
+      if (activeIconInViewer) openInlineEditor(currentModalIdx);
       document.getElementById('aiIconModal').classList.add('hidden');
     }
 
     function removeCurrentFieldIcon() {
+      const targetChar = activeIconInViewer ? viewerChar : currentChar;
+      if (!targetChar) return;
       if (activeIconTarget.startsWith('npc_sub_')) {
         const [, , nIdx, sIdx] = activeIconTarget.split('_');
-        const sub = currentChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
+        const sub = targetChar.npcs[Number(nIdx)]?.subItems?.[Number(sIdx)];
         if (sub) sub.icon = '';
-        renderNpcs();
+        if (!activeIconInViewer) renderNpcs();
       } else if (activeIconTarget.startsWith('sec_sub_')) {
         const [, , secIdx, subIdx] = activeIconTarget.split('_');
-        const sub = currentChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
+        const sub = targetChar.sections[Number(secIdx)]?.subItems?.[Number(subIdx)];
         if (sub) sub.icon = '';
-        renderSectionConfigs();
+        if (!activeIconInViewer) renderSectionConfigs();
       } else if (activeIconTarget.startsWith('setting_direct_')) {
         const subIdx = Number(activeIconTarget.split('_')[2]);
-        const sec = getSettingSection();
-        if (sec.subItems[subIdx]) sec.subItems[subIdx].icon = '';
-        renderSettingDirect();
+        const sec = activeIconInViewer ? (targetChar.sections || []).find(s => s.key === 'setting') : getSettingSection();
+        if (sec?.subItems?.[subIdx]) sec.subItems[subIdx].icon = '';
+        if (!activeIconInViewer) renderSettingDirect();
       } else if (activeIconTarget.startsWith('cf_')) {
         const idx = Number(activeIconTarget.slice(3));
-        if (currentChar.customFields[idx]) currentChar.customFields[idx].icon = '';
-        renderCustomFields();
+        if (targetChar.customFields?.[idx]) targetChar.customFields[idx].icon = '';
+        if (!activeIconInViewer) renderCustomFields();
       } else if (activeIconTarget.startsWith('nsfw_sub_')) {
         const subIdx = Number(activeIconTarget.split('_')[2]);
-        if (currentChar.nsfwData?.extra?.[subIdx]) currentChar.nsfwData.extra[subIdx].icon = '';
-        renderNsfwFields();
-      } else if (currentChar.fieldIcons && activeIconTarget) {
-        delete currentChar.fieldIcons[activeIconTarget];
-        renderFieldIcons();
+        if (targetChar.nsfwData?.extra?.[subIdx]) targetChar.nsfwData.extra[subIdx].icon = '';
+        if (!activeIconInViewer) renderNsfwFields();
+      } else if (targetChar.fieldIcons && activeIconTarget) {
+        delete targetChar.fieldIcons[activeIconTarget];
+        if (!activeIconInViewer) renderFieldIcons();
       }
+      if (activeIconInViewer) openInlineEditor(currentModalIdx);
       document.getElementById('aiIconModal').classList.add('hidden');
     }
 
@@ -2407,26 +2423,30 @@
       const isConfirmed = item.confirmed !== false;
       const isLong = item.isLong !== undefined ? Boolean(item.isLong) : Boolean(cfg.defaultLong);
       const isCollapsed = item.isCollapsed !== undefined ? Boolean(item.isCollapsed) : Boolean(cfg.defaultCollapsed);
+      const wideImg = Boolean(cfg.wideImage && item.icon);
       const div = document.createElement('div');
       if (!isConfirmed) {
         div.className = 'field-group full';
         div.style.cssText = 'background:rgba(242,237,228,0.88); border:1.6px dashed var(--c-border); border-radius:14px; padding:10px;';
         div.innerHTML = `
+          ${wideImg ? `<img src="${escapeHtml(item.icon)}" class="field-banner-preview"/>` : ''}
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <input class="cute-input" style="flex:1; min-width:150px;" placeholder="${cfg.placeholder || 'Nhập tên mục mới...'}" value="${escapeHtml(item.label)}" oninput="(${cfg.onLabel})(this.value); persistCreatorDraft();" onkeydown="if(event.key==='Enter'){event.preventDefault(); ${cfg.onConfirm};}" />
+            <input class="cute-input" style="flex:1; min-width:150px; ${wideImg ? 'text-align:center;' : ''}" placeholder="${cfg.placeholder || 'Nhập tên mục mới...'}" value="${escapeHtml(item.label)}" oninput="(${cfg.onLabel})(this.value); persistCreatorDraft();" onkeydown="if(event.key==='Enter'){event.preventDefault(); ${cfg.onConfirm};}" />
+            ${cfg.iconKey ? `<button type="button" class="ai-plus-btn" onclick="openAiIconModal('${cfg.iconKey}')" title="Chọn ảnh">🖼️</button>` : ''}
             <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="${cfg.onToggleLong}" title="Chế độ điền dài">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
             <button type="button" class="cute-btn primary sm" onclick="${cfg.onConfirm}">✓ Xong</button>
             <button type="button" class="cute-btn danger sm" onclick="${cfg.onDelete}">Xóa</button>
           </div>`;
       } else {
-        div.className = 'field-group' + (isLong ? ' full' : '');
+        div.className = 'field-group' + (isLong || wideImg ? ' full' : '') + (wideImg ? ' has-img' : '');
         div.innerHTML = `
+          ${wideImg ? `<img src="${escapeHtml(item.icon)}" class="field-banner-preview"/>` : ''}
           <div class="label-row">
-            <span class="label-left">${item.icon ? `<img src="${escapeHtml(item.icon)}" class="field-ai-icon"/>` : ''}<label class="field-label">${escapeHtml(item.label || 'Mục mới')}</label></span>
+            <span class="label-left">${!cfg.wideImage && item.icon ? `<img src="${escapeHtml(item.icon)}" class="field-ai-icon"/>` : ''}<label class="field-label">${escapeHtml(item.label || 'Mục mới')}</label></span>
             <span style="display:inline-flex; gap:4px; align-items:center;">
               <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="${cfg.onToggleLong}" title="Bật/tắt chế độ điền dài">${isLong ? '📏 Dài' : '📏'}</button>
               <button type="button" class="circle-add-btn" onclick="${cfg.onAddAfter}" title="Thêm ô điền mục bên dưới">+</button>
-              ${cfg.iconKey ? `<button type="button" class="ai-plus-btn" onclick="openAiIconModal('${cfg.iconKey}')" title="Thêm icon">🖼️</button>` : ''}
+              ${cfg.iconKey ? `<button type="button" class="ai-plus-btn" onclick="openAiIconModal('${cfg.iconKey}')" title="Chọn ảnh">🖼️</button>` : ''}
               <button type="button" class="ai-plus-btn" onclick="${cfg.onRename}" title="Đổi tên mục">✏️</button>
               <button type="button" class="ai-plus-btn" onclick="${cfg.onDelete}" title="Xóa mục này">✕</button>
             </span>
@@ -2462,6 +2482,7 @@
       extra.forEach((item, idx) => {
         wrap.appendChild(renderSharedCreatorField(item, {
           placeholder: 'Nhập tên mục NSFW...',
+          wideImage: true,
           defaultLong: false,
           defaultCollapsed: false,
           iconKey: `nsfw_sub_${idx}`,
@@ -2599,9 +2620,7 @@
 
     function setSettingBannerDirect(url) {
       const sec = getSettingSection();
-      const clean = url.trim();
-      sec.banner = clean;
-      sec.thumb = clean;
+      sec.banner = url.trim();
       const inp = document.getElementById('f_setting_banner');
       if (inp) inp.value = sec.banner;
       renderSettingDirect();
@@ -2632,6 +2651,7 @@
       (sec.subItems || []).forEach((item, sIdx) => {
         wrap.appendChild(renderSharedCreatorField(item, {
           placeholder: 'Tên mục (VD: Vương quốc, Lịch sử...)',
+          wideImage: true,
           defaultLong: true,
           defaultCollapsed: true,
           iconKey: `setting_direct_${sIdx}`,
@@ -2776,22 +2796,34 @@
           </div>
 
           <div class="${isOpen ? '' : 'hidden'}" style="width:100%; margin-top:10px; padding-top:10px; border-top:1.5px dashed #d5c5b5; display:flex; flex-direction:column; gap:10px;">
-            <div style="padding:10px; background:rgba(255,255,255,0.8); border:1.5px solid #d5c5b5; border-radius:14px;">
-              <label class="field-label">
-                ${sec.key === 'info'
-                  ? `🖼️ Ảnh ngang riêng của mục "${escapeHtml(sec.title)}" (chỉ hiện ở Trang Chính)`
-                  : `🖼️ Ảnh bìa ngang lớn của mục "${escapeHtml(sec.title)}" (đồng bộ Trang Chính & Trang Chi Tiết)`}
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:8px; background:rgba(242,237,228,0.82); border:1.5px solid #d5c5b5; border-radius:14px;">
+              <label class="thumb-upload" title="Ảnh ô vuông ngoài Trang Chính">
+                <input type="file" accept="image/*" hidden onchange="uploadSectionThumb(${idx}, this)" />
+                ${sec.thumb ? `<img src="${sec.thumb}" alt=""/>` : `Ảnh Trang Chính`}
               </label>
-              <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
-                <label class="cute-btn sm blue">
-                  📷 Chọn ảnh ngang
-                  <input type="file" accept="image/*" hidden onchange="uploadSectionThumb(${idx}, this)" />
-                </label>
-                <input class="cute-input" style="flex:1; min-width:150px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh ngang..." value="${escapeHtml((sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb)) || '')}" oninput="setSectionImageUrl(${idx}, this.value)" />
-                ${(sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb)) ? `<button type="button" class="cute-btn sm danger" onclick="clearSectionImage(${idx})">Xóa</button>` : ''}
+              <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:6px;">
+                <label class="field-label">🖼️ Ảnh mục ở Trang Chính (ô vuông bên ngoài)</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input class="cute-input" style="flex:1; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh Trang Chính..." value="${escapeHtml(sec.thumb || '')}" oninput="currentChar.sections[${idx}].thumb=this.value.trim(); persistCreatorDraft();" />
+                  ${sec.thumb ? `<button type="button" class="cute-btn sm danger" onclick="currentChar.sections[${idx}].thumb=''; renderSectionConfigs();">Xóa</button>` : ''}
+                </div>
               </div>
-              ${(sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb)) ? `<img src="${escapeHtml(sec.key === 'info' ? sec.thumb : (sec.banner || sec.thumb))}" style="width:100%; aspect-ratio:16/8.5; object-fit:cover; border-radius:12px; margin-top:8px; border:1.5px solid var(--c-border);"/>` : ''}
             </div>
+
+            ${sec.key === 'nsfw' ? `
+              <div style="padding:10px; background:rgba(242,237,228,0.82); border:1.5px solid #d5c5b5; border-radius:14px;">
+                <label class="field-label">🖼️ Ảnh bìa ngang lớn bên trong mục "${escapeHtml(sec.title)}" (chỉ hiện khi bấm vào mục)</label>
+                <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
+                  <label class="cute-btn sm blue">
+                    📷 Chọn ảnh bìa ngang
+                    <input type="file" accept="image/*" hidden onchange="uploadSectionBanner(${idx}, this)" />
+                  </label>
+                  <input class="cute-input" style="flex:1; min-width:150px; font-size:0.78rem; padding:5px 8px;" placeholder="Hoặc dán link ảnh bìa ngang..." value="${escapeHtml(sec.banner || '')}" oninput="setSectionBannerUrl(${idx}, this.value)" />
+                  ${sec.banner ? `<button type="button" class="cute-btn sm danger" onclick="setSectionBannerUrl(${idx}, '')">Xóa</button>` : ''}
+                </div>
+                ${sec.banner ? `<img src="${escapeHtml(sec.banner)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; margin-top:8px; border:1.5px solid var(--c-border);"/>` : ''}
+              </div>
+            ` : ''}
 
             <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -2838,21 +2870,10 @@
       persistCreatorDraft();
     }
 
-    function setSectionImageUrl(idx, val) {
+    function setSectionBannerUrl(idx, val) {
       const sec = currentChar.sections[idx];
       if (!sec) return;
-      const clean = val.trim();
-      sec.thumb = clean;
-      if (sec.key !== 'info') sec.banner = clean;
-      if (sec.key === 'setting') renderSettingDirect();
-      renderSectionConfigs();
-    }
-
-    function clearSectionImage(idx) {
-      const sec = currentChar.sections[idx];
-      if (!sec) return;
-      sec.thumb = '';
-      sec.banner = '';
+      sec.banner = val.trim();
       if (sec.key === 'setting') renderSettingDirect();
       renderSectionConfigs();
     }
@@ -2860,8 +2881,11 @@
     async function uploadSectionThumb(idx, input) {
       const file = input.files[0];
       if (!file) return;
-      const url = await uploadAsset(file, 'banners', true);
-      if (url) setSectionImageUrl(idx, url);
+      const url = await uploadAsset(file, 'thumbs', true);
+      if (url) {
+        currentChar.sections[idx].thumb = url;
+        renderSectionConfigs();
+      }
       input.value = '';
     }
 
@@ -2869,7 +2893,7 @@
       const file = input.files[0];
       if (!file) return;
       const url = await uploadAsset(file, 'banners', true);
-      if (url) setSectionImageUrl(idx, url);
+      if (url) setSectionBannerUrl(idx, url);
       input.value = '';
     }
 
@@ -3377,9 +3401,7 @@
       (char.sections || []).forEach((sec, idx) => {
         if (!hasSectionData(sec)) return;
         const displayTitle = sec.title || '';
-        const thumbSrc = (sec.key === 'info')
-          ? (sec.thumb || char.avatar)
-          : (sec.banner || sec.thumb || char.avatar);
+        const thumbSrc = sec.thumb || char.avatar;
         const div = document.createElement('div');
         div.className = 'v-menu-item';
         div.onclick = () => openSectionModal(idx);
@@ -3454,10 +3476,7 @@
       if (!file) return;
       const url = await uploadAsset(file, 'inline', true);
       if (targetType === 'avatar') viewerChar.avatar = url;
-      if (targetType === 'section') {
-        viewerChar.sections[idx].thumb = url;
-        if (viewerChar.sections[idx].key !== 'info') viewerChar.sections[idx].banner = url;
-      }
+      if (targetType === 'section') viewerChar.sections[idx].thumb = url;
       if (targetType === 'npc') viewerChar.npcs[idx].avatar = url;
       await saveViewerInline();
       if (targetType === 'npc') openNpcDetailModal(idx);
@@ -3489,11 +3508,9 @@
       const url = await uploadAsset(file, type === 'avatar' ? 'avatars' : 'banners', true);
       if (url) {
         if (type === 'avatar') viewerChar.avatar = url;
-        else if (type === 'section') {
-          const s = viewerChar.sections[secIdx];
-          s.thumb = url;
-          if (s.key !== 'info') s.banner = url;
-        } else if (type === 'npc_avatar') viewerChar.npcs[targetIdx].avatar = url;
+        else if (type === 'section') viewerChar.sections[secIdx].thumb = url;
+        else if (type === 'section_banner') viewerChar.sections[secIdx].banner = url;
+        else if (type === 'npc_avatar') viewerChar.npcs[targetIdx].avatar = url;
         else if (type === 'npc_banner') viewerChar.npcs[targetIdx].banner = url;
         openInlineEditor(secIdx);
       }
@@ -3566,22 +3583,29 @@
       const isConfirmed = it.confirmed !== false;
       const isLong = it.isLong !== undefined ? Boolean(it.isLong) : Boolean(cfg.defaultLong);
       const isCollapsed = it.isCollapsed !== undefined ? Boolean(it.isCollapsed) : Boolean(cfg.defaultCollapsed);
+      const wideImg = Boolean(cfg.wideImage && it.icon);
       if (!isConfirmed) {
         return `
-          <div style="grid-column:1/-1; border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#faf6ef;">
-            <input class="cute-input" style="flex:1; min-width:140px;" placeholder="Nhập tên mục..." value="${escapeHtml(it.label)}" oninput="${cfg.onLabel}"/>
-            <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="${cfg.onToggleLong}">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
-            <button type="button" class="cute-btn primary sm" onclick="${cfg.onConfirm}">✓ Xong</button>
-            <button type="button" class="cute-btn danger sm" onclick="${cfg.onDelete}">Xóa</button>
+          <div style="grid-column:1/-1; border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px; background:#faf6ef;">
+            ${wideImg ? `<img src="${escapeHtml(it.icon)}" class="field-banner-preview"/>` : ''}
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input class="cute-input" style="flex:1; min-width:140px; ${wideImg ? 'text-align:center;' : ''}" placeholder="Nhập tên mục..." value="${escapeHtml(it.label)}" oninput="${cfg.onLabel}"/>
+              ${cfg.iconKey ? `<button type="button" class="ai-plus-btn" onclick="openAiIconModal('${cfg.iconKey}', true)" title="Chọn ảnh">🖼️</button>` : ''}
+              <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="${cfg.onToggleLong}">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
+              <button type="button" class="cute-btn primary sm" onclick="${cfg.onConfirm}">✓ Xong</button>
+              <button type="button" class="cute-btn danger sm" onclick="${cfg.onDelete}">Xóa</button>
+            </div>
           </div>`;
       }
       return `
-        <div style="${isLong ? 'grid-column:1/-1;' : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <label class="field-label">${escapeHtml(it.label || 'Mục mới')}</label>
+        <div class="${wideImg ? 'field-group has-img' : ''}" style="${isLong || wideImg ? 'grid-column:1/-1;' : ''}">
+          ${wideImg ? `<img src="${escapeHtml(it.icon)}" class="field-banner-preview"/>` : ''}
+          <div class="label-row" style="margin-bottom:3px;">
+            <span class="label-left">${!cfg.wideImage && it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}<label class="field-label">${escapeHtml(it.label || 'Mục mới')}</label></span>
             <span style="display:inline-flex; gap:4px; align-items:center;">
               <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="${cfg.onToggleLong}">${isLong ? '📏 Dài' : '📏'}</button>
               <button type="button" class="circle-add-btn" onclick="${cfg.onAddAfter}" title="Thêm ô điền mục bên dưới">+</button>
+              ${cfg.iconKey ? `<button type="button" class="ai-plus-btn" onclick="openAiIconModal('${cfg.iconKey}', true)" title="Chọn ảnh kèm">🖼️</button>` : ''}
               <button type="button" class="ai-plus-btn" onclick="${cfg.onRename}" title="Đổi tên mục">✏️</button>
               <button type="button" class="ai-plus-btn" onclick="${cfg.onDelete}" title="Xóa mục này">✕</button>
             </span>
@@ -3599,17 +3623,23 @@
     function openInlineEditor(secIdx) {
       const sec = viewerChar.sections[secIdx];
       const body = document.getElementById('vModalBody');
-      const secImg = sec.key === 'info' ? (sec.thumb || '') : (sec.banner || sec.thumb || '');
       let html = `
         <div style="display:flex; flex-direction:column; gap:10px; color:#2c3545;">
           <strong style="font-size:1rem;">✏️ Sửa mục "${escapeHtml(sec.title)}"</strong>
           <div style="background:#fffdf9; border:1.5px solid #d5cebf; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <label class="cute-btn sm blue">
-                📷 ${sec.key === 'info' ? 'Đổi ảnh mục (Trang Chính)' : 'Đổi ảnh bìa ngang (Đồng bộ)'}
+                📷 Đổi ảnh mục (Trang Chính)
                 <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'section')"/>
               </label>
-              ${secImg ? `<button type="button" class="cute-btn sm danger" onclick="viewerChar.sections[${secIdx}].thumb=''; viewerChar.sections[${secIdx}].banner=''; openInlineEditor(${secIdx});">Xóa ảnh</button>` : ''}
+              ${sec.thumb ? `<button type="button" class="cute-btn sm danger" onclick="viewerChar.sections[${secIdx}].thumb=''; openInlineEditor(${secIdx});">Xóa ảnh mục</button>` : ''}
+              ${sec.key === 'nsfw' ? `
+                <label class="cute-btn sm primary">
+                  🖼️ Đổi ảnh bìa ngang (Trong mục)
+                  <input type="file" accept="image/*" hidden onchange="inlineUploadOnly(this, ${secIdx}, 'section_banner')"/>
+                </label>
+                ${sec.banner ? `<button type="button" class="cute-btn sm danger" onclick="viewerChar.sections[${secIdx}].banner=''; openInlineEditor(${secIdx});">Xóa ảnh bìa</button>` : ''}
+              ` : ''}
             </div>
             <input class="cute-input" value="${escapeHtml(sec.title)}" placeholder="Tên mục" oninput="viewerChar.sections[${secIdx}].title = this.value"/>
             <input class="cute-input" value="${escapeHtml(sec.caption)}" placeholder="Chú thích nhỏ bên dưới" oninput="viewerChar.sections[${secIdx}].caption = this.value"/>
@@ -3630,6 +3660,7 @@
             return `
               <div style="grid-column:1/-1; border:1.5px dashed #8c7f70; border-radius:12px; padding:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#faf6ef;">
                 <input class="cute-input" style="flex:1; min-width:140px;" placeholder="Nhập tên mục mới..." value="${escapeHtml(it.label)}" oninput="viewerChar.customFields[${cIdx}].label = this.value"/>
+                <button type="button" class="ai-plus-btn" onclick="openAiIconModal('cf_${cIdx}', true)" title="Chọn icon">🖼️</button>
                 <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="inlineToggleCustomLong(${secIdx}, ${cIdx})">📏 ${isLong ? 'Dài' : 'Ngắn'}</button>
                 <button type="button" class="cute-btn primary sm" onclick="inlineConfirmCustomField(${secIdx}, ${cIdx})">✓ Xong</button>
                 <button type="button" class="cute-btn danger sm" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});">Xóa</button>
@@ -3637,11 +3668,12 @@
           }
           return `
             <div style="${isLong ? 'grid-column:1/-1;' : ''}">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-                <label class="field-label">${escapeHtml(it.label || 'Mục mới')}</label>
+              <div class="label-row" style="margin-bottom:3px;">
+                <span class="label-left">${it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : ''}<label class="field-label">${escapeHtml(it.label || 'Mục mới')}</label></span>
                 <span style="display:inline-flex; gap:4px; align-items:center;">
                   <button type="button" class="long-pill-btn ${isLong ? 'active' : ''}" onclick="inlineToggleCustomLong(${secIdx}, ${cIdx})" title="Bật/tắt chế độ điền dài">${isLong ? '📏 Dài' : '📏'}</button>
                   <button type="button" class="circle-add-btn" onclick="inlineAddCustomFieldAfter(${secIdx}, ${cIdx})" title="Thêm ô điền mục bên dưới">+</button>
+                  <button type="button" class="ai-plus-btn" onclick="openAiIconModal('cf_${cIdx}', true)" title="Chọn ảnh kèm">🖼️</button>
                   <button type="button" class="ai-plus-btn" onclick="viewerChar.customFields[${cIdx}].confirmed=false; openInlineEditor(${secIdx});" title="Đổi tên mục">✏️</button>
                   <button type="button" class="ai-plus-btn" onclick="viewerChar.customFields.splice(${cIdx},1); openInlineEditor(${secIdx});" title="Xóa mục này">✕</button>
                 </span>
@@ -3760,6 +3792,7 @@
                     ${(n.subItems || []).map((it, sIdx) => inlineRenderSubBox(it, {
                       defaultLong: true,
                       defaultCollapsed: true,
+                      iconKey: `npc_sub_${nIdx}_${sIdx}`,
                       onLabel: `viewerChar.npcs[${nIdx}].subItems[${sIdx}].label=this.value`,
                       onValue: `viewerChar.npcs[${nIdx}].subItems[${sIdx}].value=this.value`,
                       onConfirm: `if(!viewerChar.npcs[${nIdx}].subItems[${sIdx}].label.trim())viewerChar.npcs[${nIdx}].subItems[${sIdx}].label='Mục mới'; viewerChar.npcs[${nIdx}].subItems[${sIdx}].confirmed=true; openInlineEditor(${secIdx});`,
@@ -3785,8 +3818,10 @@
             <strong>Các mục chi tiết "${escapeHtml(sec.title)}"</strong>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
               ${extraNsfw.map((it, eIdx) => inlineRenderSubBox(it, {
+                wideImage: true,
                 defaultLong: false,
                 defaultCollapsed: false,
+                iconKey: `nsfw_sub_${eIdx}`,
                 onLabel: `viewerChar.nsfwData.extra[${eIdx}].label=this.value`,
                 onValue: `viewerChar.nsfwData.extra[${eIdx}].value=this.value`,
                 onConfirm: `if(!viewerChar.nsfwData.extra[${eIdx}].label.trim())viewerChar.nsfwData.extra[${eIdx}].label='Mục mới'; viewerChar.nsfwData.extra[${eIdx}].confirmed=true; openInlineEditor(${secIdx});`,
@@ -3797,8 +3832,10 @@
                 onDelete: `viewerChar.nsfwData.extra.splice(${eIdx},1); openInlineEditor(${secIdx});`
               })).join('')}
               ${sec.subItems.map((it, sIdx) => inlineRenderSubBox(it, {
+                wideImage: true,
                 defaultLong: true,
                 defaultCollapsed: true,
+                iconKey: `sec_sub_${secIdx}_${sIdx}`,
                 onLabel: `viewerChar.sections[${secIdx}].subItems[${sIdx}].label=this.value`,
                 onValue: `viewerChar.sections[${secIdx}].subItems[${sIdx}].value=this.value`,
                 onConfirm: `if(!viewerChar.sections[${secIdx}].subItems[${sIdx}].label.trim())viewerChar.sections[${secIdx}].subItems[${sIdx}].label='Mục mới'; viewerChar.sections[${secIdx}].subItems[${sIdx}].confirmed=true; openInlineEditor(${secIdx});`,
@@ -3823,10 +3860,28 @@
       body.innerHTML = html;
     }
 
-    function renderViewerSectionItem(it, defaultCollapsed = true) {
+    function renderViewerSectionItem(it, defaultCollapsed = true, wideImage = false) {
       if (!it || (!it.label && !it.value)) return '';
-      const icoHtml = it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : '';
       const isCollapsed = it.isCollapsed !== undefined ? Boolean(it.isCollapsed) : defaultCollapsed;
+      if (wideImage && it.icon) {
+        if (isCollapsed) {
+          return `
+            <div style="margin-top:12px;">
+              <button type="button" onclick="toggleViewerSubItem(this)" class="sub-toggle-btn" style="flex-direction:column; align-items:center; gap:8px; padding:10px;">
+                <img src="${escapeHtml(it.icon)}" class="v-attached-img" style="margin-bottom:0;"/>
+                <span class="v-centered-title">${escapeHtml(it.label)} <span class="sub-arrow">▼</span></span>
+              </button>
+              <div class="hidden sub-toggle-body">${escapeHtml(it.value)}</div>
+            </div>`;
+        }
+        return `
+          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--g1-border);">
+            <img src="${escapeHtml(it.icon)}" class="v-attached-img"/>
+            <div class="g1-label v-centered-title" style="margin-bottom:4px; font-size:0.9rem;">${escapeHtml(it.label)}</div>
+            ${it.value ? `<div class="g1-val" style="white-space:pre-line; margin-top:4px;">${escapeHtml(it.value)}</div>` : ''}
+          </div>`;
+      }
+      const icoHtml = it.icon ? `<img src="${escapeHtml(it.icon)}" class="field-ai-icon"/>` : '';
       if (isCollapsed) {
         return `
           <div style="margin-top:8px;">
@@ -3973,11 +4028,8 @@
       } else if (sec.key === 'npcs') {
         const npcs = viewerChar.npcs || [];
         const { svg } = buildRelationshipDiagramHtml(viewerChar);
-        const bannerSrc = sec.banner || sec.thumb;
-        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
         body.innerHTML = `
           ${editBtn}
-          ${bannerHtml}
           <div style="margin-bottom:14px;">
             <button type="button" id="npcDiagramToggleBtn" class="cute-btn blue" style="width:100%;" onclick="toggleNpcDiagram()">Sơ đồ mối quan hệ (Bấm để mở)</button>
             <div id="npcDiagramBox" class="hidden" style="background:#fff; border:2px solid #7a86c2; border-radius:18px; padding:12px; margin-top:8px;">
@@ -3997,10 +4049,10 @@
       } else if (sec.key === 'nsfw') {
         const nd = viewerChar.nsfwData || {};
         const allItemsHtml = [
-          ...(nd.extra || []).map(it => renderViewerSectionItem(it, false)),
-          ...(sec.subItems || []).map(it => renderViewerSectionItem(it, true))
+          ...(nd.extra || []).map(it => renderViewerSectionItem(it, false, true)),
+          ...(sec.subItems || []).map(it => renderViewerSectionItem(it, true, true))
         ].join('');
-        const bannerSrc = sec.banner || sec.thumb;
+        const bannerSrc = sec.banner;
         const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
         body.innerHTML = editBtn + `
           <div id="nsfwGate" style="text-align:center; padding:26px 12px;">
@@ -4017,11 +4069,9 @@
           </div>`;
       } else {
         const subItems = sec.subItems || [];
-        const bannerSrc = sec.banner || sec.thumb;
-        const bannerHtml = bannerSrc ? `<div class="v-banner-box" style="margin-bottom:14px;"><img src="${escapeHtml(bannerSrc)}" alt=""/></div>` : '';
-        const subHtml = subItems.map(it => renderViewerSectionItem(it, true)).join('');
+        const subHtml = subItems.map(it => renderViewerSectionItem(it, true, true)).join('');
         const text = sec.content || '';
-        body.innerHTML = editBtn + bannerHtml + (text ? `<div style="white-space:pre-line; margin-bottom:10px;">${escapeHtml(text)}</div>` : '') + subHtml;
+        body.innerHTML = editBtn + (text ? `<div style="white-space:pre-line; margin-bottom:10px;">${escapeHtml(text)}</div>` : '') + subHtml;
       }
       document.getElementById('vModalBackdrop').classList.remove('hidden');
       renderDecors(sec.key);
