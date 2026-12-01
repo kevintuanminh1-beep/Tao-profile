@@ -263,23 +263,7 @@
 
     .npc-top { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
 
-    .rel-preview-box {
-      margin-top: 14px;
-      background: var(--c-white);
-      border: 2px solid var(--c-border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-
-    .rel-svg-wrap {
-      width: 100%;
-      overflow-x: auto;
-      background: #fffaf2;
-      border-radius: 12px;
-      border: 1.5px solid #e2d1c3;
-      padding: 8px;
-      text-align: center;
-    }
+ 
 
     .ai-summary-grid {
       display: grid;
@@ -1406,6 +1390,15 @@
         <strong style="font-size:0.92rem; display:block; margin-bottom:8px;">Tự thêm các mục NSFW</strong>
         <div id="nsfwFieldsList" class="form-grid"></div>
         <button type="button" class="cute-btn primary sm" style="margin-top:10px;" onclick="addNsfwField()">+ Thêm mục NSFW</button>
+
+        <div style="margin-top:16px; padding-top:12px; border-top:1.8px dashed var(--c-border);">
+          <strong style="font-size:0.92rem; display:block; margin-bottom:8px;">🔑 Pass xem NSFW (không bắt buộc)</strong>
+          <div style="display:grid; gap:10px;">
+            <div class="field-group"><label class="field-label">Câu hỏi</label><input class="cute-input" id="nsfwPassQ" placeholder="VD: Đam ghét con gì?" oninput="ensureNsfwPass().q=this.value"/></div>
+            <div class="field-group"><label class="field-label">Đáp án (chỉ cần câu trả lời có chứa từ khóa này là mở được)</label><input class="cute-input" id="nsfwPassA" placeholder="VD: cóc ghẻ" oninput="ensureNsfwPass().a=this.value"/></div>
+            <div class="field-group"><label class="field-label">Ghi chú (hiện chữ nhỏ dưới câu hỏi)</label><input class="cute-input" id="nsfwPassNote" placeholder="VD: gợi ý nhỏ..." oninput="ensureNsfwPass().note=this.value"/></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1424,15 +1417,7 @@
         <div id="npcList"></div>
         <button type="button" class="cute-btn blue sm" style="margin-top:8px;" onclick="addNpc()">+ Thêm NPC</button>
 
-        <div style="margin-top:18px; padding-top:14px; border-top:1.8px dashed var(--c-border);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <strong>🕸️ Sơ đồ mối quan hệ</strong>
-            <button type="button" class="cute-btn accent" onclick="generateRelationshipAI()">✨ Tạo Sơ Đồ</button>
-          </div>
-          <div id="relPreviewBox" class="rel-preview-box hidden">
-            <div id="relSvgWrap" class="rel-svg-wrap"></div>
-          </div>
-        </div>
+ 
       </div>
     </section>
 
@@ -1498,6 +1483,26 @@
   </div>
 
   <!-- MÀN HÌNH XEM PROFILE (ẢNH 2) -->
+  <div id="userNamePrompt" class="hidden" style="position:fixed; inset:0; z-index:9999; background:rgba(42,51,67,0.85); display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:var(--c-white); border:2px solid var(--c-border); border-radius:22px; padding:22px 20px; max-width:360px; width:100%; text-align:center; color:var(--c-border);">
+      <p style="font-weight:700; font-size:1.05rem; margin:0 0 6px;">Tên của bạn là gì?</p>
+      <p style="font-size:0.8rem; opacity:0.75; margin:0 0 12px;">Tên này sẽ thay cho {{user}} trong trang này</p>
+      <input id="userNameInput" class="cute-input" placeholder="Nhập tên..." onkeydown="if(event.key==='Enter')submitUserName()"/>
+      <div id="userNameErr" style="color:#b5485a; font-size:0.84rem; margin-top:8px; min-height:1em;"></div>
+      <button type="button" class="cute-btn primary" style="margin-top:10px;" onclick="submitUserName()">Vào trang</button>
+    </div>
+  </div>
+
+  <div id="userNamePrompt" class="hidden" style="position:fixed; inset:0; z-index:9999; background:rgba(42,51,67,0.85); display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:var(--c-white); border:2px solid var(--c-border); border-radius:22px; padding:22px 20px; max-width:360px; width:100%; text-align:center; color:var(--c-border);">
+      <p style="font-weight:700; font-size:1.05rem; margin:0 0 6px;">Tên của bạn là gì?</p>
+      <p style="font-size:0.8rem; opacity:0.75; margin:0 0 12px;">Tên này sẽ thay cho {{user}} trong trang này</p>
+      <input id="userNameInput" class="cute-input" placeholder="Nhập tên..." onkeydown="if(event.key==='Enter')submitUserName()"/>
+      <div id="userNameErr" style="color:#b5485a; font-size:0.84rem; margin-top:8px; min-height:1em;"></div>
+      <button type="button" class="cute-btn primary" style="margin-top:10px;" onclick="submitUserName()">Vào trang</button>
+    </div>
+  </div>
+
   <div id="viewerView" class="viewer-wrapper hidden">
 
     <!-- Thanh gọn chỉ Chủ web mới thấy -->
@@ -1747,7 +1752,7 @@
     async function handlePickerFile(input) {
       const file = input.files[0];
       if (!file) return;
-      const url = await uploadAsset(file, 'icons', true);
+      const url = await uploadAsset(file, 'picker', true);
       if (url) {
         applyAiIconUrl(url);
       }
@@ -2461,7 +2466,7 @@
       document.body.style.cursor = 'wait';
       try {
         if (isImage) {
-          const maxSz = (folder === 'icons' || folder === 'thumbs') ? 380 : 680;
+          const maxSz = (folder === 'picker' || folder === 'banners') ? 1000 : (folder === 'icons' || folder === 'thumbs') ? 380 : 680;
           const { blob, dataUrl, mime } = await compressImageToBlob(file, maxSz, 0.8);
           if (!sb || !blob) return dataUrl;
           const ext = mime.includes('png') ? 'png' : 'jpg';
@@ -3001,6 +3006,12 @@
       persistCreatorDraft();
     }
 
+    function ensureNsfwPass() {
+      if (!currentChar.nsfwData) currentChar.nsfwData = { extra: [] };
+      if (!currentChar.nsfwData.pass) currentChar.nsfwData.pass = { q: '', a: '', note: '' };
+      return currentChar.nsfwData.pass;
+    }
+
     function collectFormToChar() {
       currentChar.name = document.getElementById('f_name').value.trim();
       currentChar.nickname = document.getElementById('f_nickname').value.trim();
@@ -3024,71 +3035,7 @@
       return currentChar;
     }
 
-    function buildRelationshipDiagramHtml(char) {
-      const centerName = char.name || 'Nhân vật chính';
-      const npcs = char.npcs || [];
-      const w = 620, h = Math.max(320, 260 + Math.ceil(npcs.length / 4) * 60);
-      const cx = w / 2, cy = h / 2, radius = Math.min(w, h) * 0.34;
-      const uid = Math.random().toString(36).slice(2, 6);
-      let linesSvg = '', nodesSvg = '';
-
-      npcs.forEach((npc, i) => {
-        const angle = (i / Math.max(1, npcs.length)) * Math.PI * 2 - Math.PI / 2;
-        const nx = cx + Math.cos(angle) * radius;
-        const ny = cy + Math.sin(angle) * radius;
-        const mx = (cx + nx) / 2, my = (cy + ny) / 2;
-        const colorMap = { 'NPCs': '#7a86c2', 'Thông tin nhân vật': '#e08b67', 'Bối cảnh': '#5da6a7', 'NSFW': '#d96b88' };
-        const strokeColor = colorMap[npc.category] || '#7a86c2';
-        const npcAv = sanitizeImgUrl(npc.avatar);
-
-        linesSvg += `
-          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="5,4"/>
-          <rect x="${mx - 48}" y="${my - 11}" width="96" height="22" rx="10" fill="#fffdf9" stroke="${strokeColor}" stroke-width="1.5"/>
-          <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#434d63">${escapeHtml((npc.relation || 'Liên kết').slice(0, 15))}</text>
-        `;
-        const clipId = `npcClip_${uid}_${i}`;
-        nodesSvg += `
-          <defs><clipPath id="${clipId}"><circle cx="${nx}" cy="${ny}" r="26"/></clipPath></defs>
-          <circle cx="${nx}" cy="${ny}" r="28" fill="#fbe3e4" stroke="${strokeColor}" stroke-width="2.5"/>
-          ${npcAv ? `<image href="${escapeHtml(npcAv)}" x="${nx - 26}" y="${ny - 26}" width="52" height="52" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${nx}" y="${ny + 5}" text-anchor="middle" font-size="18">🐾</text>`}
-          <text x="${nx}" y="${ny + 43}" text-anchor="middle" font-size="12" font-weight="700" fill="#2c3545">${escapeHtml((npc.name || 'NPC ' + (i + 1)).slice(0, 16))}</text>
-        `;
-      });
-
-      const mainAv = sanitizeImgUrl(char.avatar);
-      const mainClipId = `mainClip_${uid}`;
-      const svg = `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; max-width:620px; height:auto; font-family:Quicksand, sans-serif;">
-          ${linesSvg}${nodesSvg}
-          <defs><clipPath id="${mainClipId}"><circle cx="${cx}" cy="${cy}" r="36"/></clipPath></defs>
-          <circle cx="${cx}" cy="${cy}" r="39" fill="#fdf0b8" stroke="#5a463b" stroke-width="3"/>
-          ${mainAv ? `<image href="${escapeHtml(mainAv)}" x="${cx - 36}" y="${cy - 36}" width="72" height="72" clip-path="url(#${mainClipId})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="26">⭐</text>`}
-          <rect x="${cx - 60}" y="${cy + 42}" width="120" height="22" rx="10" fill="#5a463b"/>
-          <text x="${cx}" y="${cy + 57}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${escapeHtml(centerName.slice(0, 18))}</text>
-        </svg>
-      `;
-
-      const settingSec = (char.sections || []).find(s => s.key === 'setting');
-      const nsfwSec = (char.sections || []).find(s => s.key === 'nsfw');
-      const nsfwNpcs = npcs.filter(n => n.category === 'NSFW');
-
-      const summary = `
-        <div class="ai-summary-grid">
-          <div class="ai-summary-box"><h4>📌 Thông tin nhân vật</h4><div><b>${escapeHtml(centerName)}</b>${char.age ? ` (${escapeHtml(char.age)})` : ''} ${char.role ? `- ${escapeHtml(char.role)}` : ''}.<br/>${escapeHtml(char.personality || 'Chưa nhập tính cách.')}</div></div>
-          <div class="ai-summary-box"><h4>🌍 Bối cảnh</h4><div>${char.location ? `<b>Nơi ở:</b> ${escapeHtml(char.location)}<br/>` : ''}${escapeHtml((settingSec && settingSec.content) || char.bio || 'Chưa có mô tả bối cảnh.')}</div></div>
-          <div class="ai-summary-box"><h4>👥 NPCs (${npcs.length})</h4><div>${npcs.length ? npcs.map(n => `• <b>${escapeHtml(n.name || 'NPC')}</b>: ${escapeHtml(n.relation || 'Chưa rõ')}`).join('<br/>') : 'Chưa có NPC.'}</div></div>
-          <div class="ai-summary-box"><h4>🔞 NSFW</h4><div>${escapeHtml((nsfwSec && nsfwSec.content) || '') || (nsfwNpcs.length ? nsfwNpcs.map(n => `• ${escapeHtml(n.name)}: ${escapeHtml(n.relation)}`).join('<br/>') : 'Không có nội dung NSFW.')}</div></div>
-        </div>
-      `;
-      return { svg, summary };
-    }
-
-    function generateRelationshipAI() {
-      collectFormToChar();
-      const { svg } = buildRelationshipDiagramHtml(currentChar);
-      document.getElementById('relSvgWrap').innerHTML = svg;
-      document.getElementById('relPreviewBox').classList.remove('hidden');
-    }
+ 
 
     // =========================================================
     // 4. LƯU / ĐỌC DATABASE SUPABASE
@@ -3263,10 +3210,14 @@
       renderCustomFields();
       renderSettingDirect();
       renderNsfwFields();
+      const _pass = ensureNsfwPass();
+      document.getElementById('nsfwPassQ').value = _pass.q || '';
+      document.getElementById('nsfwPassA').value = _pass.a || '';
+      document.getElementById('nsfwPassNote').value = _pass.note || '';
       renderSectionConfigs();
       renderNpcs();
       document.getElementById('shareResultBox').classList.add('hidden');
-      document.getElementById('relPreviewBox').classList.add('hidden');
+ 
     }
 
     function resetForm() {
@@ -3360,7 +3311,48 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    let viewerUserName = null;
+    let pendingViewerArgs = null;
+
+    function applyUserNameToChar(obj, name) {
+      if (typeof obj === 'string') return obj.replace(/\{\{user\}\}/gi, () => name);
+      if (Array.isArray(obj)) return obj.map(x => applyUserNameToChar(x, name));
+      if (obj && typeof obj === 'object') {
+        const out = {};
+        Object.keys(obj).forEach(k => { out[k] = applyUserNameToChar(obj[k], name); });
+        return out;
+      }
+      return obj;
+    }
+
     function initViewer(char, skipMusic = false) {
+      const isOwner = localStorage.getItem('is_char_owner') === '1';
+      const needsName = !isOwner && /\{\{user\}\}/i.test(JSON.stringify(char));
+      if (!needsName) return initViewerRender(char, skipMusic);
+      if (viewerUserName) return initViewerRender(applyUserNameToChar(char, viewerUserName), skipMusic);
+      pendingViewerArgs = [char, skipMusic];
+      showUserNamePrompt();
+    }
+
+    function showUserNamePrompt() {
+      const inp = document.getElementById('userNameInput');
+      if (!inp.value) inp.value = localStorage.getItem('viewer_last_user_name') || '';
+      document.getElementById('userNamePrompt').classList.remove('hidden');
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function submitUserName() {
+      const name = document.getElementById('userNameInput').value.trim();
+      if (!name) { document.getElementById('userNameErr').textContent = 'Bạn nhập tên đã nha!'; return; }
+      localStorage.setItem('viewer_last_user_name', name);
+      viewerUserName = name;
+      document.getElementById('userNamePrompt').classList.add('hidden');
+      const args = pendingViewerArgs;
+      pendingViewerArgs = null;
+      if (args) initViewerRender(applyUserNameToChar(args[0], name), args[1]);
+    }
+
+    function initViewerRender(char, skipMusic = false) {
       ensureStandardSections(char);
       viewerChar = char;
       viewerCanEdit = false; // Luôn khóa sửa mặc định khi vào trang xem
@@ -3942,12 +3934,7 @@
       btn.querySelector('.sub-arrow').textContent = open ? '▼' : '▲';
     }
 
-    function toggleNpcDiagram() {
-      const box = document.getElementById('npcDiagramBox');
-      const btn = document.getElementById('npcDiagramToggleBtn');
-      const isHidden = box.classList.toggle('hidden');
-      btn.textContent = isHidden ? 'Sơ đồ mối quan hệ (Bấm để mở)' : 'Thu gọn sơ đồ';
-    }
+ 
 
     let currentModalIdx = 0;
     function stepSectionModal(dir) {
@@ -4043,18 +4030,10 @@
           </div>`;
       } else if (sec.key === 'npcs') {
         const npcs = viewerChar.npcs || [];
-        const { svg } = buildRelationshipDiagramHtml(viewerChar);
+ 
         body.innerHTML = `
           ${editBtn}
-          <div style="margin-bottom:14px;">
-            <button type="button" id="npcDiagramToggleBtn" class="cute-btn" style="width:100%; background:var(--v-sub-bg); border-color:var(--v-border); color:var(--v-title);" onclick="toggleNpcDiagram()">🕸️ Sơ đồ mối quan hệ (Bấm để mở)</button>
-            <div id="npcDiagramBox" class="hidden" style="background:var(--v-card-inner); border:2px solid var(--v-border); border-radius:18px; padding:12px; margin-top:8px;">
-              <div class="rel-svg-wrap" style="background:var(--v-sub-bg); border-color:var(--v-border);">${svg}</div>
-              <div style="text-align:center; margin-top:8px;">
-                <button type="button" class="cute-btn sm" style="background:var(--v-card); border-color:var(--v-border); color:var(--v-title);" onclick="toggleNpcDiagram()">Thu gọn sơ đồ ▲</button>
-              </div>
-            </div>
-          </div>
+ 
           ${npcs.length ? `<div class="g2-grid">${npcs.map((n, i) => {
             const nav = sanitizeImgUrl(n.avatar);
             return `
@@ -4067,6 +4046,7 @@
           }).join('')}</div>` : ''}`;
       } else if (sec.key === 'nsfw') {
         const nd = viewerChar.nsfwData || {};
+        const nsfwPassHtml = renderNsfwPassGate(nd.pass);
         const allItemsHtml = [
           ...(nd.extra || []).map(it => renderViewerSectionItem(it, false, true)),
           ...(sec.subItems || []).map(it => renderViewerSectionItem(it, true, true))
@@ -4077,10 +4057,11 @@
           <div id="nsfwGate" style="text-align:center; padding:26px 12px;">
             <p style="font-weight:700; font-size:1.05rem; margin-bottom:14px;">Nội dung này dành cho người trên 18 tuổi.<br/>Bạn xác nhận đã đủ 18 tuổi để tiếp tục xem?</p>
             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-              <button type="button" class="cute-btn primary" onclick="document.getElementById('nsfwGate').classList.add('hidden'); document.getElementById('nsfwRealContent').classList.remove('hidden');">Xác nhận trên 18 tuổi</button>
+              <button type="button" class="cute-btn primary" onclick="nsfwAgeOk()">Xác nhận trên 18 tuổi</button>
               <button type="button" class="cute-btn" onclick="closeSectionModal()">Quay lại</button>
             </div>
           </div>
+          ${nsfwPassHtml}
           <div id="nsfwRealContent" class="hidden">
             ${bannerHtml}
             ${sec.content ? `<div style="margin-bottom:10px; white-space:pre-line;">${escapeHtml(sec.content)}</div>` : ''}
@@ -4094,6 +4075,84 @@
       }
       document.getElementById('vModalBackdrop').classList.remove('hidden');
       renderDecors(sec.key);
+    }
+
+    function renderNsfwPassGate(p) {
+      if (!p || !p.q || !p.a) return '';
+      return `
+          <div id="nsfwPassGate" class="hidden" style="text-align:center; padding:26px 12px;">
+            <p style="font-weight:700; font-size:1.05rem; margin:0 0 4px;">${escapeHtml(p.q)}</p>
+            ${p.note ? `<div style="font-size:0.78rem; opacity:0.75; margin-bottom:12px;">${escapeHtml(p.note)}</div>` : '<div style="margin-bottom:12px;"></div>'}
+            <input id="nsfwPassInput" class="cute-input" style="max-width:320px; margin:0 auto;" placeholder="Nhập câu trả lời..." onkeydown="if(event.key==='Enter')checkNsfwPass()"/>
+            <div id="nsfwPassErr" style="color:#b5485a; font-size:0.84rem; margin-top:8px; min-height:1em;"></div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="cute-btn primary" onclick="checkNsfwPass()">Mở khóa</button>
+              <button type="button" class="cute-btn" onclick="closeSectionModal()">Quay lại</button>
+            </div>
+          </div>`;
+    }
+
+    function nsfwAgeOk() {
+      document.getElementById('nsfwGate').classList.add('hidden');
+      const passGate = document.getElementById('nsfwPassGate');
+      if (passGate) {
+        passGate.classList.remove('hidden');
+        setTimeout(() => { const i = document.getElementById('nsfwPassInput'); if (i) i.focus(); }, 50);
+      } else {
+        document.getElementById('nsfwRealContent').classList.remove('hidden');
+      }
+    }
+
+    function checkNsfwPass() {
+      const p = (viewerChar.nsfwData && viewerChar.nsfwData.pass) || {};
+      const norm = (x) => String(x || '').toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
+      const key = norm(p.a);
+      const val = norm(document.getElementById('nsfwPassInput').value);
+      if (key && val.includes(key)) {
+        document.getElementById('nsfwPassGate').classList.add('hidden');
+        document.getElementById('nsfwRealContent').classList.remove('hidden');
+      } else {
+        document.getElementById('nsfwPassErr').textContent = 'Chưa đúng, thử lại nhé!';
+      }
+    }
+
+    function renderNsfwPassGate(p) {
+      if (!p || !p.q || !p.a) return '';
+      return `
+          <div id="nsfwPassGate" class="hidden" style="text-align:center; padding:26px 12px;">
+            <p style="font-weight:700; font-size:1.05rem; margin:0 0 4px;">${escapeHtml(p.q)}</p>
+            ${p.note ? `<div style="font-size:0.78rem; opacity:0.75; margin-bottom:12px;">${escapeHtml(p.note)}</div>` : '<div style="margin-bottom:12px;"></div>'}
+            <input id="nsfwPassInput" class="cute-input" style="max-width:320px; margin:0 auto;" placeholder="Nhập câu trả lời..." onkeydown="if(event.key==='Enter')checkNsfwPass()"/>
+            <div id="nsfwPassErr" style="color:#b5485a; font-size:0.84rem; margin-top:8px; min-height:1em;"></div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="cute-btn primary" onclick="checkNsfwPass()">Mở khóa</button>
+              <button type="button" class="cute-btn" onclick="closeSectionModal()">Quay lại</button>
+            </div>
+          </div>`;
+    }
+
+    function nsfwAgeOk() {
+      document.getElementById('nsfwGate').classList.add('hidden');
+      const passGate = document.getElementById('nsfwPassGate');
+      if (passGate) {
+        passGate.classList.remove('hidden');
+        setTimeout(() => { const i = document.getElementById('nsfwPassInput'); if (i) i.focus(); }, 50);
+      } else {
+        document.getElementById('nsfwRealContent').classList.remove('hidden');
+      }
+    }
+
+    function checkNsfwPass() {
+      const p = (viewerChar.nsfwData && viewerChar.nsfwData.pass) || {};
+      const norm = (x) => String(x || '').toLowerCase().normalize('NFC').replace(/\s+/g, ' ').trim();
+      const key = norm(p.a);
+      const val = norm(document.getElementById('nsfwPassInput').value);
+      if (key && val.includes(key)) {
+        document.getElementById('nsfwPassGate').classList.add('hidden');
+        document.getElementById('nsfwRealContent').classList.remove('hidden');
+      } else {
+        document.getElementById('nsfwPassErr').textContent = 'Chưa đúng, thử lại nhé!';
+      }
     }
 
     function closeSectionModal() {
