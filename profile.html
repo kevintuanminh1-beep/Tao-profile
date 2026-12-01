@@ -1483,7 +1483,7 @@
   </div>
 
   <!-- MÀN HÌNH XEM PROFILE (ẢNH 2) -->
-  <div id="userNamePrompt" class="hidden" style="position:fixed; inset:0; z-index:9999; background:rgba(42,51,67,0.85); display:flex; align-items:center; justify-content:center; padding:20px;">
+  <div id="userNamePrompt" class="hidden" style="position:fixed; inset:0; z-index:9999; background:#2a3343; display:flex; align-items:center; justify-content:center; padding:20px;">
     <div style="background:var(--c-white); border:2px solid var(--c-border); border-radius:22px; padding:22px 20px; max-width:360px; width:100%; text-align:center; color:var(--c-border);">
       <p style="font-weight:700; font-size:1.05rem; margin:0 0 6px;">Tên của bạn là gì?</p>
       <p style="font-size:0.8rem; opacity:0.75; margin:0 0 12px;">Tên này sẽ thay cho {{user}} trong trang này</p>
@@ -1493,7 +1493,7 @@
     </div>
   </div>
 
-  <div id="userNamePrompt" class="hidden" style="position:fixed; inset:0; z-index:9999; background:rgba(42,51,67,0.85); display:flex; align-items:center; justify-content:center; padding:20px;">
+  <div id="userNamePrompt" class="hidden" style="position:fixed; inset:0; z-index:9999; background:#2a3343; display:flex; align-items:center; justify-content:center; padding:20px;">
     <div style="background:var(--c-white); border:2px solid var(--c-border); border-radius:22px; padding:22px 20px; max-width:360px; width:100%; text-align:center; color:var(--c-border);">
       <p style="font-weight:700; font-size:1.05rem; margin:0 0 6px;">Tên của bạn là gì?</p>
       <p style="font-size:0.8rem; opacity:0.75; margin:0 0 12px;">Tên này sẽ thay cho {{user}} trong trang này</p>
@@ -3336,6 +3336,10 @@
 
     function showUserNamePrompt() {
       const inp = document.getElementById('userNameInput');
+      document.getElementById('creatorView').classList.add('hidden');
+      document.getElementById('viewerView').classList.add('hidden');
+      document.body.classList.remove('creator-mode');
+      document.body.classList.add('viewer-mode');
       if (!inp.value) inp.value = localStorage.getItem('viewer_last_user_name') || '';
       document.getElementById('userNamePrompt').classList.remove('hidden');
       setTimeout(() => inp.focus(), 50);
